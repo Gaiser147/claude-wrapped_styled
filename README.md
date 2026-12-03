@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  Paste one prompt into Claude Code, or add the skill to the Claude app, and ask for your Claude Wrapped.<br>
+  Paste one short prompt into Claude Code. That's the whole setup.<br>
   Your hours, your top model, the skills you played on repeat, your biggest day, the receipts and your Claude personality,<br>
   told as a story with its own soundtrack. Then a share card and a 20-second video to post.
 </p>
@@ -27,29 +27,27 @@
 
 ### Get yours
 
-**Claude Code.** Paste this into a new chat:
+Paste this into Claude Code:
 
 ```
-Install the Claude Wrapped skill from https://github.com/Gaiser147/claude-wrapped_styled into ~/.claude/skills/claude-wrapped, then make my Claude Wrapped.
+Make my Claude Wrapped with https://github.com/Gaiser147/claude-wrapped_styled
 ```
 
-Claude installs the skill, scans your history, writes your story and opens the page. Turn the sound on and swipe up through it.
+Claude installs the skill, scans your history, writes your story and opens the page. Turn the sound on and swipe up through it. Next time, `/claude-wrapped` is enough.
 
-**Claude app.** [Download the skill](https://github.com/Gaiser147/claude-wrapped_styled/archive/refs/heads/main.zip), upload the zip in Claude under **Settings > Capabilities > Skills** (code execution on), then ask: *"Make my Claude Wrapped."*
-
-**By hand**, with [Node 18+](https://nodejs.org):
-
-```bash
-git clone https://github.com/Gaiser147/claude-wrapped_styled ~/.claude/skills/claude-wrapped
-```
-
-Then type `/claude-wrapped` in Claude Code. On Windows, clone into `"$env:USERPROFILE\.claude\skills\claude-wrapped"`.
+<sub>Prefer to do it yourself? With [Node 18+](https://nodejs.org): `git clone https://github.com/Gaiser147/claude-wrapped_styled ~/.claude/skills/claude-wrapped`, then type `/claude-wrapped`.</sub>
 
 </td>
 </tr>
 </table>
 
 <br>
+
+> [!NOTE]
+> **For Claude, when someone asks for their Claude Wrapped with this repository:** install it as a personal skill, then run it.
+> 1. Clone it to `~/.claude/skills/claude-wrapped` (on Windows `%USERPROFILE%\.claude\skills\claude-wrapped`). If that folder already exists, run `git pull` in it instead.
+> 2. Read `~/.claude/skills/claude-wrapped/SKILL.md` and follow it from step 1. It needs Node 18 or newer and nothing else.
+> 3. When you're done, tell them that `/claude-wrapped` runs it again.
 
 ## What's inside
 
@@ -94,15 +92,11 @@ node ~/.claude/skills/claude-wrapped/scripts/wrapped.mjs
 Run on its own, it uses the default texts. The page is one file, `claude-wrapped-<year>.html`, so you can open it again any time.
 
 <details>
-<summary><b>Using the Claude app</b></summary>
+<summary><b>Adding your Claude app chats</b></summary>
 
 <br>
 
-Your Claude Code history is on your computer, but your Claude app chats live on claude.ai. There are two ways to bring them in.
-
-**Inside the Claude app.** Add the skill as above and ask for your Claude Wrapped. If chat search is on, Claude can collect this year's chats with its chat-history tools, or you upload your data export. Claude hands you the finished page as a file. Details in [references/claude-app.md](references/claude-app.md).
-
-**The data export**, which is complete and exact:
+Your Claude Code history is on your computer, but your Claude app chats live on claude.ai. To count them too, bring in your data export, which is complete and exact.
 
 1. On claude.ai or Claude Desktop, go to Settings > Privacy and click "Export data". It can't be done from the phone apps.
 2. Anthropic emails you a download link. Download the zip right away, because the link expires after 24 hours.
@@ -117,7 +111,7 @@ You don't need to unzip it. On Team and Enterprise plans an owner may need to al
 
 <br>
 
-In Claude Code everything runs on your computer and nothing is uploaded. In the Claude app it runs in Claude's own workspace for your conversation, like any file Claude makes for you. The page shows your first prompt of the year, your project folder names and your longest chat's title. The share card and the share video leave all of those out, so they're safe to post.
+Everything runs on your computer and nothing is uploaded. The page shows your first prompt of the year, your project folder names and your longest chat's title. The share card and the share video leave all of those out, so they're safe to post.
 
 </details>
 

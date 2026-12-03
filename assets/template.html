@@ -191,6 +191,7 @@ body{display:grid;place-items:center}
     <div class="pill"><span id="brandline"></span></div>
     <span class="right">
       <button id="btnClose" aria-label="Close the preview" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button id="btnFull" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" id="icoFull"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button id="btnPause" aria-label="Pause"><svg viewBox="0 0 24 24" id="icoPause"><path d="M8 5v14M16 5v14"/></svg></button>
       <button id="btnSound" aria-label="Sound"><svg viewBox="0 0 24 24" id="icoSound"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.2 6.5a7.5 7.5 0 0 1 0 11" id="icoWaves"/></svg></button>
     </span>
@@ -1038,10 +1039,11 @@ const Player = (() => {
   function ripple(x, y) { const r = stage.getBoundingClientRect(), el = document.createElement('i'); el.className = 'ripple'; el.setAttribute('aria-hidden', 'true');
     el.style.left = (x - r.left) + 'px'; el.style.top = (y - r.top) + 'px'; stage.appendChild(el); el.addEventListener('animationend', () => el.remove(), { once: true }); setTimeout(() => el.remove(), 1600); }
   const release = () => { if (held) { held = false; stage.classList.toggle('paused', paused); Glow.freeze(paused); if (!paused) Music.resume(); return true; } return false; };
+  let swallowClick = 0;
   stage.addEventListener('pointerdown', e => {
-    if (e.target.closest('button, a')) { downAt = null; return; }
-    downAt = { x: e.clientX, y: e.clientY }; held = false; clearTimeout(holdTimer);
-    if (started) holdTimer = setTimeout(() => { held = true; stage.classList.add('paused'); Glow.freeze(true); Music.suspend(); }, 320);
+    const ctl = !!e.target.closest('button, a');
+    downAt = { x: e.clientX, y: e.clientY, ctl }; held = false; clearTimeout(holdTimer);
+    if (started && !ctl) holdTimer = setTimeout(() => { held = true; stage.classList.add('paused'); Glow.freeze(true); Music.suspend(); }, 320);
   });
   stage.addEventListener('pointermove', e => { if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 12) clearTimeout(holdTimer); });
   stage.addEventListener('pointerup', e => {
@@ -1049,9 +1051,11 @@ const Player = (() => {
     if (!downAt) return; const d = downAt; downAt = null;
     if (release()) return;
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
-    if (Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx) * 1.2) return go(dy < 0 ? 1 : -1);
-    if (Math.hypot(dx, dy) < 14) ripple(e.clientX, e.clientY);
+    if (Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx) * 1.2) { if (d.ctl) swallowClick = performance.now(); return go(dy < 0 ? 1 : -1); }
+    if (!d.ctl && Math.hypot(dx, dy) < 14) ripple(e.clientX, e.clientY);
   });
+  // a swipe that began and ended on the same button is a swipe, not a press
+  stage.addEventListener('click', e => { if (performance.now() - swallowClick < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
   const cancel = () => { clearTimeout(holdTimer); downAt = null; release(); };
   stage.addEventListener('pointerleave', cancel); stage.addEventListener('pointercancel', cancel);
   // a wheel or trackpad flick moves one slide; its momentum tail is ignored until the wheel goes quiet
@@ -1069,6 +1073,33 @@ const Player = (() => {
     if (e.key === 'm') { Music.toggle(); updateSound(); }
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) Music.suspend(); else if (!paused) Music.resume(); });
+
+  // Full screen by default. Browsers only allow it in answer to a gesture, so the first tap, click or key
+  // takes the page full screen. The button turns that off, and the choice is remembered. Inside the
+  // project site's preview the site handles full screen itself.
+  const fsEl = document.documentElement, embedded = params.has('embed') && window.parent !== window;
+  const canFull = !embedded && !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen);
+  const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const goFull = () => { if (!canFull || isFull()) return; try { const r = (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl, { navigationUI: 'hide' }); r && r.catch && r.catch(() => {}); } catch {} };
+  const exitFull = () => { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch {} };
+  const FS_OFF = 'claude-wrapped-fullscreen-off';
+  let autoFull = canFull && (() => { try { return localStorage.getItem(FS_OFF) !== '1'; } catch { return true; } })();
+  const btnFull = $('#btnFull'); btnFull.hidden = !canFull;
+  const syncFull = () => { const on = isFull(); btnFull.setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen');
+    $('#icoFull').innerHTML = on ? '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>' : '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>';
+    if (!on) autoFull = false; }; // left full screen some other way (Esc): stop switching back for this visit
+  document.addEventListener('fullscreenchange', syncFull); document.addEventListener('webkitfullscreenchange', syncFull);
+  const tryAuto = e => {
+    if (!autoFull || isFull()) return;
+    if (e.type === 'keydown' && (e.key === 'Escape' || e.key === 'Tab' || e.metaKey || e.ctrlKey || e.altKey)) return;
+    if (e.target.closest && e.target.closest('#btnFull')) return;
+    if (e.type === 'pointerdown' && e.pointerType !== 'mouse') return; // a finger counts as a gesture on pointerup
+    if (e.type === 'pointerup' && e.pointerType === 'mouse') return;
+    goFull(); };
+  ['pointerdown', 'pointerup', 'keydown'].forEach(t => addEventListener(t, tryAuto, true));
+  btnFull.onclick = e => { e.stopPropagation();
+    if (isFull()) { autoFull = false; try { localStorage.setItem(FS_OFF, '1'); } catch {} exitFull(); }
+    else { try { localStorage.removeItem(FS_OFF); } catch {} goFull(); } };
 
   // ?embed=1: inside the project site's preview, with a close button that hands control back to the page
   if (params.has('embed') && window.parent !== window) { const c = $('#btnClose'); c.hidden = false; c.onclick = e => { e.stopPropagation(); Music.suspend(); window.parent.postMessage('wrapped:close', location.origin); }; }

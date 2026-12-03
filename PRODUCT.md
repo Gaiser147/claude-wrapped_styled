@@ -19,7 +19,7 @@ Everything is computed and rendered on the user's own machine from their own log
 - One HTML template (`assets/template.html`) with inlined data and logos; Node 18 scripts build it. No build step, no framework.
 - Slides without data are skipped; a chat-only Wrapped has fewer slides.
 - `?demo=1` shows sample data for a made-up user; `?mute=1` starts muted.
-- Controls: swipe up / scroll down for next, swipe down / scroll up for back, press-and-hold to pause, a tap only ripples; arrow keys, space, `p`, `m`.
+- Controls: swipe up / scroll down for next, swipe down / scroll up for back, press-and-hold to pause, a tap only ripples; full screen on the first gesture, off via the top-right button (remembered); arrow keys, space, `p`, `m`.
 - The share card must never show prompt text, project names, or chat titles.
 
 ## Brand Commitments

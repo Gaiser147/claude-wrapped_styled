@@ -65,13 +65,7 @@ h1{font-weight:800;font-variation-settings:"wdth" 125;font-size:clamp(40px,min(1
 h1 .year{font-variant-numeric:tabular-nums;color:var(--white)}
 .lede{font-weight:450;font-size:clamp(16px,min(1.7vw,2.4vh),21px);line-height:1.4;max-width:46ch;margin-top:clamp(14px,2.6vh,28px);color:var(--white);text-wrap:pretty}
 
-/* platform switch */
-.switch{display:inline-flex;gap:4px;margin-top:clamp(18px,3.4vh,36px);padding:4px;border-radius:99px;background:rgba(20,20,20,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-shadow:none}
-.switch button{all:unset;cursor:pointer;padding:9px 16px;border-radius:99px;font-weight:700;font-size:14px;line-height:1;color:rgba(247,246,242,.72);transition:background .25s,color .25s}
-.switch button[aria-pressed="true"]{background:var(--white);color:#111}
-.switch button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-
-.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:clamp(14px,2.4vh,22px);text-shadow:none}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:clamp(20px,3.6vh,38px);text-shadow:none}
 .btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border-radius:99px;font-weight:800;font-variation-settings:"wdth" 118;font-size:clamp(16px,1.5vw,19px);line-height:1;transition:transform .25s var(--ease),background .25s,color .25s,border-color .25s;white-space:nowrap}
 .btn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .btn svg.fill{fill:currentColor;stroke:none}
@@ -82,15 +76,9 @@ h1 .year{font-variant-numeric:tabular-nums;color:var(--white)}
 .btn.ghost{background:#1E1E1E;color:var(--white);border:2px solid var(--ac,var(--lime))}
 .btn.ghost:hover{background:#262626}
 
-.cmd{position:relative;margin-top:clamp(14px,2.4vh,22px);width:min(100%,640px);border-radius:16px;background:rgba(14,14,14,.74);border:1px solid color-mix(in srgb,var(--ac,var(--lime)) 50%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-align:left;text-shadow:none}
+.cmd{position:relative;margin-top:clamp(14px,2.4vh,22px);width:min(100%,780px);border-radius:16px;background:rgba(14,14,14,.74);border:1px solid color-mix(in srgb,var(--ac,var(--lime)) 50%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-align:left;text-shadow:none}
 .cmd p{font:500 clamp(12.5px,1.15vw,14.5px)/1.55 var(--mono);color:var(--white);padding:14px 18px;user-select:all;-webkit-user-select:all;cursor:text}
 .cmd p .p{color:var(--ac,var(--lime));user-select:none;-webkit-user-select:none}
-.cmd ol{list-style:none;counter-reset:s;padding:14px 18px;display:grid;gap:8px;font-weight:450;font-size:clamp(14px,1.2vw,16px);line-height:1.4;color:var(--white)}
-#cmdApp{width:min(100%,900px)}
-@media (min-width:900px){.cmd ol{grid-template-columns:repeat(3,1fr);gap:18px}}
-.cmd ol li{counter-increment:s;display:grid;grid-template-columns:22px 1fr;gap:8px}
-.cmd ol li::before{content:counter(s);font-weight:800;font-variation-settings:"wdth" 125;color:var(--ac,var(--lime))}
-.cmd ol b{font-weight:700}
 .sample{margin-top:clamp(12px,2vh,18px);padding:6px 14px;border-radius:14px;background:rgba(20,20,20,.7);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:450;font-size:13px;line-height:1.4;color:rgba(247,246,242,.9);text-shadow:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
@@ -110,7 +98,7 @@ html.intro .home,html.intro footer,html.intro .chrome{opacity:0}
 .land .home>*,.land footer,.land .chrome{animation:rise 1.4s var(--ease) both}
 .land .home>:nth-child(1){animation-delay:.32s;animation-name:blurin;animation-duration:1.8s}.land .home>:nth-child(2){animation-delay:.7s}
 .land .home>:nth-child(3){animation-delay:1.05s}.land .home>:nth-child(4){animation-delay:1.35s}.land .home>:nth-child(5){animation-delay:1.6s}
-.land .home>:nth-child(6){animation-delay:1.85s}.land .home>:nth-child(7){animation-delay:2.05s}.land .chrome{animation-delay:1.2s}.land footer{animation-delay:2.3s}
+.land .home>:nth-child(6){animation-delay:1.85s}.land .chrome{animation-delay:1.2s}.land footer{animation-delay:2.3s}
 @keyframes rise{from{opacity:0;transform:translateY(22px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 @keyframes blurin{from{opacity:0;transform:scale(1.16);filter:blur(24px)}to{opacity:1;transform:none;filter:none}}
 .skip{position:absolute;inset:0;z-index:35;cursor:default;background:none;border:0;touch-action:none}
@@ -134,11 +122,10 @@ html.intro .home,html.intro footer,html.intro .chrome{opacity:0}
   .btn{min-height:54px}
   .cmd{width:100%}
   .pill{font-size:12px;padding:9px 14px}
-  .cmd ol{padding:12px 14px;gap:6px;font-size:14px}
   footer{padding-top:10px;gap:6px}
 }
 @media (max-height:640px) and (min-width:561px){ .lede{display:none} }
-@media (max-height:560px){ .cmd{display:none} .switch{margin-top:12px} }
+@media (max-height:560px){ .cmd{display:none} }
 @keyframes rippleRM{from{opacity:.7;transform:scale(.5)}to{opacity:0;transform:scale(.5)}}
 @media (prefers-reduced-motion:reduce){
   .grain{animation:none}
@@ -172,22 +159,12 @@ html.intro .home,html.intro footer,html.intro .chrome{opacity:0}
     <div class="home" id="home">
       <h1>Your <span class="year">2026</span> Claude Wrapped</h1>
       <p class="lede">Your hours, your top model, the skills you played on repeat and your Claude personality, told as a story with its own soundtrack.</p>
-      <div class="switch" role="group" aria-label="Where you use Claude">
-        <button type="button" id="tabCode" aria-pressed="true">Claude Code</button>
-        <button type="button" id="tabApp" aria-pressed="false">Claude app</button>
-      </div>
       <div class="actions">
-        <button class="btn go" id="btnCopy" type="button"><svg viewBox="0 0 24 24" id="icoCopy"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg><span id="copyLabel">Copy install prompt</span></button>
-        <a class="btn go" id="btnZip" hidden href="https://github.com/Gaiser147/claude-wrapped_styled/archive/refs/heads/main.zip"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download the skill</a>
+        <button class="btn go" id="btnCopy" type="button"><svg viewBox="0 0 24 24" id="icoCopy"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg><span id="copyLabel">Copy the prompt</span></button>
         <button class="btn ghost" id="btnPreview" type="button"><svg viewBox="0 0 24 24" class="fill"><path d="M7 4.5v15l12.5-7.5z"/></svg>Watch the preview</button>
       </div>
-      <div class="cmd" id="cmdCode"><p><span class="p">&gt; </span><span id="prompt">Install the Claude Wrapped skill from https://github.com/Gaiser147/claude-wrapped_styled into ~/.claude/skills/claude-wrapped, then make my Claude Wrapped.</span></p></div>
-      <div class="cmd" id="cmdApp" hidden><ol>
-        <li><span>Download the skill. Keep it zipped.</span></li>
-        <li><span>In Claude&#8217;s <b>Settings &gt; Capabilities</b>, turn on code execution and add the zip under <b>Skills</b>.</span></li>
-        <li><span>Ask <b>&#8220;Make my Claude Wrapped.&#8221;</b> Claude reads your chats and hands you the page.</span></li>
-      </ol></div>
-      <p class="sample" id="sampleNote">The preview uses sample data from a made-up user. Paste the prompt into Claude Code to get yours.</p>
+      <div class="cmd" id="cmdCode"><p><span class="p">&gt; </span><span id="prompt">Make my Claude Wrapped with https://github.com/Gaiser147/claude-wrapped_styled</span></p></div>
+      <p class="sample" id="sampleNote">Paste it into Claude Code. That's the whole setup. The preview uses sample data from a made-up user.</p>
       <p class="sr" id="status" role="status" aria-live="polite"></p>
     </div>
   </main>
@@ -203,6 +180,7 @@ html.intro .home,html.intro footer,html.intro .chrome{opacity:0}
 
 <script>
 const PROMPT = document.getElementById('prompt').textContent.trim();
+const NOTE = document.getElementById('sampleNote').textContent;
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = s => document.querySelector(s);
 const stage = $('#stage');
@@ -397,16 +375,6 @@ btnFull.addEventListener('click', () => {
   else { store(FS_OFF, null); goFull(); }
 });
 
-/* ---------- Claude Code or the Claude app ---------- */
-function platform(app) {
-  $('#tabCode').setAttribute('aria-pressed', String(!app)); $('#tabApp').setAttribute('aria-pressed', String(app));
-  $('#btnCopy').hidden = app; $('#btnZip').hidden = !app; $('#cmdCode').hidden = app; $('#cmdApp').hidden = !app;
-  $('#sampleNote').textContent = app ? 'The preview uses sample data from a made-up user. Yours comes from your chats.' : 'The preview uses sample data from a made-up user. Paste the prompt into Claude Code to get yours.';
-  Glow.pulse(.12);
-}
-$('#tabCode').addEventListener('click', () => platform(false));
-$('#tabApp').addEventListener('click', () => platform(true));
-
 /* ---------- copy the prompt ---------- */
 let copyTimer;
 async function copy() {
@@ -418,13 +386,13 @@ async function copy() {
   const b = $('#btnCopy');
   if (ok) {
     b.classList.add('done'); $('#copyLabel').textContent = 'Copied'; $('#sampleNote').textContent = 'Now paste it into Claude Code and press Enter.';
-    $('#icoCopy').innerHTML = '<path d="M5 12.5l4.5 4.5L19 7.5"/>'; $('#status').textContent = 'Install prompt copied. Paste it into Claude Code.'; Glow.pulse(.35);
+    $('#icoCopy').innerHTML = '<path d="M5 12.5l4.5 4.5L19 7.5"/>'; $('#status').textContent = 'Prompt copied. Paste it into Claude Code.'; Glow.pulse(.35);
   } else {
     $('#copyLabel').textContent = 'Select the prompt below to copy it'; $('#status').textContent = 'Copying was blocked. Select the prompt text to copy it.';
     const r = document.createRange(); r.selectNodeContents($('#prompt')); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
   }
   clearTimeout(copyTimer);
-  copyTimer = setTimeout(() => { b.classList.remove('done'); platform($('#tabApp').getAttribute('aria-pressed') === 'true'); $('#copyLabel').textContent = 'Copy install prompt'; $('#icoCopy').innerHTML = '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/>'; }, 3200);
+  copyTimer = setTimeout(() => { b.classList.remove('done'); $('#sampleNote').textContent = NOTE; $('#copyLabel').textContent = 'Copy the prompt'; $('#icoCopy').innerHTML = '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/>'; }, 3200);
 }
 $('#btnCopy').addEventListener('click', copy);
 

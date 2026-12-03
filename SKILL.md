@@ -59,7 +59,7 @@ Cover, intro, first prompt of the year (typed out), days active as twelve little
 
 Slides without data are skipped. A chat-only Wrapped has no model, skills, tools, languages, value, or top-percent slides, because the export doesn't carry that data.
 
-Controls: swipe up or scroll down to go forward, swipe down or scroll up to go back, press and hold to pause. A tap only leaves a ripple. Arrow keys, space, `p` (pause), and `m` (mute) work on desktop. `?mute=1` on the URL starts muted. `?demo=1` shows sample data.
+Controls: swipe up or scroll down to go forward, swipe down or scroll up to go back, press and hold to pause. A tap only leaves a ripple. The page goes full screen on the first tap, click or key; the button at the top right turns that off and remembers it. Arrow keys, space, `p` (pause), and `m` (mute) work on desktop. `?mute=1` on the URL starts muted. `?demo=1` shows sample data.
 
 ## Privacy
 
