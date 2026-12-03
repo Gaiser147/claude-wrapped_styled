@@ -1,5 +1,7 @@
-// Claude Wrapped: reads a claude.ai data export (Settings > Privacy > Export data).
-// Accepts the downloaded .zip, the unzipped folder, or conversations.json itself.
+// Claude Wrapped: reads Claude app chats.
+// Accepts chats.jsonl collected by Claude with its chat-history tools (one chat per line,
+// see prompts/claude-app.md), a claude.ai data export (.zip, the unzipped folder, or
+// conversations.json), or a chats.json in the export's shape.
 // Read-only, and nothing leaves the computer.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -76,7 +78,16 @@ export function loadChatExport(input) {
     return { conversations: parse(z.read(cn), 'conversations.json'), projects: pn ? parse(z.read(pn), 'projects.json') : null };
   }
   const pj = path.join(path.dirname(p), 'projects.json');
-  return { conversations: parse(fs.readFileSync(p), path.basename(p)), projects: fs.existsSync(pj) ? parse(fs.readFileSync(pj), 'projects.json') : null };
+  const projects = fs.existsSync(pj) ? parse(fs.readFileSync(pj), 'projects.json') : null;
+  const raw = fs.readFileSync(p, 'utf8');
+  if (/\.jsonl$/i.test(p) || !/^\s*[\[{]/.test(raw) || (() => { try { JSON.parse(raw); return false; } catch { return true; } })()) {
+    // One chat per line. A line that doesn't parse is skipped and counted, never fatal: Claude writes this file in batches.
+    const conversations = []; let bad = 0;
+    for (const line of raw.split('\n')) { const t = line.trim(); if (!t) continue; try { const v = JSON.parse(t); Array.isArray(v) ? conversations.push(...v) : conversations.push(v); } catch { bad++; } }
+    if (!conversations.length) throw new Error(`${path.basename(p)} has no readable chats${bad ? ` (${bad} broken lines)` : ''}`);
+    return { conversations, projects, badLines: bad };
+  }
+  return { conversations: parse(raw, path.basename(p)), projects };
 }
 
 // The export's message text has appeared both as a top-level "text" field and as content[] blocks.
@@ -89,10 +100,13 @@ function messageText(m) {
 }
 
 const CHAT_PROJECT = 'Claude app chats';
+// The chat-history tools give a chat's start and last update but not a time per message, so time in
+// such a chat is estimated from how many prompts it had: a few minutes per back-and-forth, capped.
+export const EST_MIN_PER_PROMPT = 3, EST_MAX_MIN = 90;
 
 // Turns the export into the same aggregate shape the Claude Code scanner produces, plus a chat summary.
 export function scanChatExport(input, year) {
-  const { conversations, projects } = loadChatExport(input);
+  const { conversations, projects, badLines = 0 } = loadChatExport(input);
   const list = Array.isArray(conversations) ? conversations : Array.isArray(conversations?.conversations) ? conversations.conversations : [conversations];
   const A = newAgg();
   const YEAR_START = new Date(year, 0, 1).getTime();
@@ -100,13 +114,48 @@ export function scanChatExport(input, year) {
   const mark = (from, to) => { const a = Math.max(0, Math.floor((from - YEAR_START) / 60000)), b = Math.min(minuteMap.length - 1, Math.floor((to - YEAR_START) / 60000)); for (let i = a; i <= b; i++) minuteMap[i] = 1; };
   const day = k => (A.days[k] ||= { prompts: 0, msgs: 0, minutes: 0, tokens: 0, sessions: 0 });
   // What the file held, so a format we don't recognise is reported instead of read as zero.
-  const seen = { conversations: 0, messages: 0, inYear: 0, years: {}, convKeys: null, msgKeys: null };
-  const chat = { conversations: 0, messages: 0, artifacts: 0, attachments: 0, webSearches: 0, projects: 0, longest: null, firstDay: null, lastDay: null };
+  const seen = { conversations: 0, messages: 0, inYear: 0, years: {}, convKeys: null, msgKeys: null, badLines, duplicates: 0 };
+  const chat = { conversations: 0, messages: 0, artifacts: 0, attachments: 0, webSearches: 0, projects: 0, longest: null, firstDay: null, lastDay: null, estimatedChats: 0 };
+  const ids = new Set();
+
+  // A chat known only by its title, times, prompt count and summary (what the chat-history tools return).
+  function summaryChat(conv) {
+    const start = Date.parse(conv.created_at || conv.updated_at || ''), end = Date.parse(conv.updated_at || conv.created_at || '');
+    if (!start) return;
+    inc(seen.years, new Date(start).getFullYear());
+    if (new Date(start).getFullYear() !== year) return;
+    const n = Math.max(1, Math.round(Number(conv.prompts ?? conv.message_count ?? conv.prompt_count) || 1));
+    seen.inYear += n; seen.messages += n * 2;
+    const first = String(conv.first_prompt || '').trim(), title = String(conv.name || conv.title || '').trim();
+    let est = Math.min(EST_MAX_MIN, n * EST_MIN_PER_PROMPT);
+    const span = (end - start) / 60000;
+    if (span > 0 && span < est && new Date(end).toDateString() === new Date(start).toDateString()) est = Math.max(2, span);
+    const d = new Date(start), dk = dayKey(d);
+    mark(start, start + est * 60000);
+    const D = day(dk); D.minutes += est; D.prompts += n; D.msgs += n; D.sessions++;
+    A.prompts += n; A.assistantTurns += n; A.hours[d.getHours()] += n; A.weekdays[d.getDay()] += n;
+    inc(A.entrypoints, 'claude.ai', n);
+    chat.messages += n * 2; chat.conversations++; chat.estimatedChats++;
+    if (first) {
+      const words = scorePrompt(A, first);
+      if (!A.firstPrompt || start < A.firstPrompt.ts) A.firstPrompt = { ts: start, text: first.replace(/\s+/g, ' ').slice(0, 160), project: 'the Claude app' };
+      if (!A.longestPrompt || words > A.longestPrompt.words) A.longestPrompt = { ts: start, words };
+    }
+    if (!chat.longest || n * 2 > chat.longest.messages) chat.longest = { name: title.slice(0, 80) || 'Untitled chat', messages: n * 2, date: dk };
+    A.sessions.push({
+      project: CHAT_PROJECT, cwd: null, start, end: start + est * 60000, activeMin: Math.round(est), prompts: n, msgs: n, tokens: 0, entry: 'claude.ai',
+      cat: categorize([title, conv.summary || '', first].join(' ').slice(0, 3000)), weekday: d.getDay(),
+    });
+  }
 
   for (const conv of list) {
     if (!conv || typeof conv !== 'object') continue;
+    // Pages of the chat tools can overlap: count each chat once.
+    const id = conv.uuid || conv.id || conv.uri || conv.url || `${conv.name || conv.title || ''}|${conv.created_at || ''}`;
+    if (ids.has(id)) { seen.duplicates++; continue; } ids.add(id);
     seen.conversations++; seen.convKeys ||= Object.keys(conv).slice(0, 12);
     const raw = (Array.isArray(conv.chat_messages) && conv.chat_messages) || (Array.isArray(conv.messages) && conv.messages) || [];
+    if (!raw.length) { summaryChat(conv); continue; }
     seen.messages += raw.length; if (raw[0] && typeof raw[0] === 'object') seen.msgKeys ||= Object.keys(raw[0]).slice(0, 12);
     const all = raw.filter(m => m && typeof m === 'object')
       .map(m => ({ m, ts: Date.parse(m.created_at || m.updated_at || m.timestamp || conv.created_at) }))
@@ -161,5 +210,8 @@ export function scanChatExport(input, year) {
   const dayKeys = Object.keys(A.days).sort();
   chat.firstDay = dayKeys[0] || null; chat.lastDay = dayKeys.at(-1) || null;
   if (Array.isArray(projects)) chat.projects = projects.filter(p => !p?.created_at || new Date(p.created_at).getFullYear() === year).length;
+  else chat.projects = null; // only the export lists projects
+  // The chat tools show no artifacts, files or searches: unknown, not zero.
+  if (chat.estimatedChats && chat.estimatedChats >= chat.conversations) chat.artifacts = chat.attachments = chat.webSearches = null;
   return { agg: A, minuteMap, chat, seen };
 }

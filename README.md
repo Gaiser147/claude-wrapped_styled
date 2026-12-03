@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  Paste one short prompt into Claude Code. That's the whole setup.<br>
+  Paste one short prompt into Claude Code or the Claude app. That's the whole setup.<br>
   Your hours, your top model, the skills you played on repeat, your biggest day, the receipts and your Claude personality,<br>
   told as a story with its own soundtrack. Then a share card and a 20-second video to post.
 </p>
@@ -27,15 +27,21 @@
 
 ### Get yours
 
-Paste this into Claude Code:
+**Claude Code.** Paste this into a new chat:
 
 ```
-Make my Claude Wrapped with https://github.com/Gaiser147/claude-wrapped_styled
+Make my Claude Wrapped for my whole year. Follow https://github.com/Gaiser147/claude-wrapped_styled/blob/main/prompts/claude-code.md
 ```
 
-Claude installs the skill, scans your history, writes your story and opens the page. Turn the sound on and swipe up through it. Next time, `/claude-wrapped` is enough.
+**Claude app** (claude.ai, Desktop or phone). Paste this into a new chat:
 
-<sub>Prefer to do it yourself? With [Node 18+](https://nodejs.org): `git clone https://github.com/Gaiser147/claude-wrapped_styled ~/.claude/skills/claude-wrapped`, then type `/claude-wrapped`.</sub>
+```
+Make my Claude Wrapped for my whole year. Follow https://github.com/Gaiser147/claude-wrapped_styled/blob/main/prompts/claude-app.md
+```
+
+Claude finds your history by itself: in Claude Code it reads the session logs on your computer, and in the app it collects your year's chats with its chat-search tools. No export, no download. Turn the sound on and swipe up through your story.
+
+<sub>The app needs **Search and reference chats** and **code execution** turned on in Settings. Claude tells you if one is off.</sub>
 
 </td>
 </tr>
@@ -44,10 +50,7 @@ Claude installs the skill, scans your history, writes your story and opens the p
 <br>
 
 > [!NOTE]
-> **For Claude, when someone asks for their Claude Wrapped with this repository:** install it as a personal skill, then run it.
-> 1. Clone it to `~/.claude/skills/claude-wrapped` (on Windows `%USERPROFILE%\.claude\skills\claude-wrapped`). If that folder already exists, run `git pull` in it instead.
-> 2. Read `~/.claude/skills/claude-wrapped/SKILL.md` and follow it from step 1. It needs Node 18 or newer and nothing else.
-> 3. When you're done, tell them that `/claude-wrapped` runs it again.
+> **For Claude, when someone asks for their Claude Wrapped with this repository:** in Claude Code, follow [prompts/claude-code.md](prompts/claude-code.md). In the Claude app, follow [prompts/claude-app.md](prompts/claude-app.md). Find their data yourself and never ask for a data export.
 
 ## What's inside
 
@@ -84,7 +87,8 @@ node ~/.claude/skills/claude-wrapped/scripts/wrapped.mjs
 |:--|:--|
 | `--year 2025` | An earlier year, if your history reaches back that far |
 | `--name Alex` | The name on the cover |
-| `--chat <zip or chats.json>` | Adds your Claude app chats |
+| `--chat <chats.jsonl or export>` | Adds Claude app chats |
+| `--claude-dir <folder>` | Where your Claude Code history is, if not in `~/.claude` |
 | `--out <folder>` | Where the page goes (default `~/claude-wrapped/`) |
 | `--no-open` | Don't open the browser |
 | `--from <json> --copy copy.json` | Re-render with your own words, without scanning again |
@@ -92,17 +96,13 @@ node ~/.claude/skills/claude-wrapped/scripts/wrapped.mjs
 Run on its own, it uses the default texts. The page is one file, `claude-wrapped-<year>.html`, so you can open it again any time.
 
 <details>
-<summary><b>Adding your Claude app chats</b></summary>
+<summary><b>How Claude finds your data</b></summary>
 
 <br>
 
-Your Claude Code history is on your computer, but your Claude app chats live on claude.ai. To count them too, bring in your data export, which is complete and exact.
+**Claude Code** keeps your sessions on your computer in `~/.claude/projects`. The scan reads them there, and if they live somewhere else, Claude searches your home folder for them.
 
-1. On claude.ai or Claude Desktop, go to Settings > Privacy and click "Export data". It can't be done from the phone apps.
-2. Anthropic emails you a download link. Download the zip right away, because the link expires after 24 hours.
-3. Run `/claude-wrapped` and tell Claude where the zip is, for example "use my export at ~/Downloads/data-2026-12-01.zip".
-
-You don't need to unzip it. On Team and Enterprise plans an owner may need to allow exports first. The export format isn't published, so if your export reads as zero chats, the script prints what it found. Please open an issue with that output (not your chats).
+**The Claude app** keeps your chats on claude.ai. Claude pages back through them with its chat-search tools until it reaches January 1, writes the year into a small file in its own workspace and builds the page from that. These tools don't give a time for every message, so the hours of an app Wrapped are estimated from how many prompts each chat had, and the hours slide says so.
 
 </details>
 
@@ -111,7 +111,7 @@ You don't need to unzip it. On Team and Enterprise plans an owner may need to al
 
 <br>
 
-Everything runs on your computer and nothing is uploaded. The page shows your first prompt of the year, your project folder names and your longest chat's title. The share card and the share video leave all of those out, so they're safe to post.
+In Claude Code everything runs on your computer and nothing is uploaded. In the Claude app it runs in Claude's own workspace for your conversation, like any file Claude makes for you, and the chat list is deleted when the page is done. The page shows your first prompt of the year, your project folder names and your longest chat's title. The share card and the share video leave all of those out, so they're safe to post.
 
 </details>
 

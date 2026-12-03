@@ -2,7 +2,7 @@
 // Claude Wrapped: reads your local Claude Code history and builds a
 // Wrapped-style story page. Everything stays on this computer.
 //
-//   node wrapped.mjs [--year 2026] [--name Alex] [--chat <claude.ai export .zip or folder, or chats.json>] [--out <dir>] [--no-open]
+//   node wrapped.mjs [--year 2026] [--name Alex] [--chat <chats.jsonl, chats.json or a claude.ai export>] [--claude-dir <dir>] [--out <dir>] [--no-open]
 //   node wrapped.mjs --from <claude-wrapped-2026.json> --copy <copy.json>   (re-render with Claude's words, no rescan)
 //
 import fs from 'node:fs';
@@ -24,7 +24,17 @@ const YEAR = Number(arg('year', new Date().getFullYear()));
 const OPEN = !argv.includes('--no-open');
 const CHAT = (v => (v && v !== true ? String(v) : null))(arg('chat', null));
 const OUT_DIR = path.resolve(String(arg('out', path.join(os.homedir(), 'claude-wrapped'))));
-const CLAUDE_DIR = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
+// Where Claude Code keeps its history: --claude-dir, then CLAUDE_CONFIG_DIR, then ~/.claude. If that has no
+// projects folder, look in the other places it turns up (XDG config, and the Windows home under WSL).
+const CLAUDE_DIR = (() => {
+  const given = arg('claude-dir', null);
+  if (given && given !== true) return path.resolve(String(given));
+  const first = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
+  if (fs.existsSync(path.join(first, 'projects'))) return first;
+  const more = [path.join(os.homedir(), '.config', 'claude')];
+  try { for (const u of fs.readdirSync('/mnt/c/Users')) more.push(path.join('/mnt/c/Users', u, '.claude')); } catch {}
+  return more.find(d => fs.existsSync(path.join(d, 'projects'))) || first;
+})();
 const log = (...a) => process.stderr.write(a.join(' ') + '\n');
 const FROM = (v => (v && v !== true ? String(v) : null))(arg('from', null));
 const COPY = (v => (v && v !== true ? String(v) : null))(arg('copy', null));
@@ -56,7 +66,7 @@ function render(data) {
   const t = data.totals;
   log('');
   log(`Done. ${t.prompts.toLocaleString()} prompts, ${t.activeHours.toLocaleString()} hours, ${t.activeDays} active days, top model ${data.models[0]?.name || 'n/a'}, personality ${data.personality.name}.`);
-  if (data.chat) log(`Claude app: ${data.chat.conversations.toLocaleString()} chats, ${data.chat.messages.toLocaleString()} messages, ${data.chat.artifacts} artifacts.`);
+  if (data.chat) log(`Claude app: ${data.chat.conversations.toLocaleString()} chats, ${data.chat.messages.toLocaleString()} messages${data.chat.artifacts != null ? `, ${data.chat.artifacts} artifacts` : ''}.`);
   if (data.coverage.partial) log(`Note: your Claude Code history starts ${data.coverage.codeFirstDay}. Claude Code deletes transcripts after 30 days unless cleanupPeriodDays is raised.`);
   console.log(htmlPath);
   if (OPEN) {
@@ -77,7 +87,7 @@ if (FROM) {
 // ---------- find transcripts ----------
 const projectsDir = path.join(CLAUDE_DIR, 'projects');
 if (!fs.existsSync(projectsDir) && !CHAT) {
-  log(`No Claude Code history found at ${projectsDir}. Run some Claude Code sessions first, or pass --chat <your claude.ai export zip>.`);
+  log(`No Claude Code history found at ${projectsDir}. If it lives somewhere else, pass --claude-dir <the folder that holds projects/>.`);
   process.exit(2);
 }
 function walk(dir, out) {
@@ -102,7 +112,7 @@ const totalBytes = groups.reduce((a, g) => a + g.size, 0);
 if (totalFiles) log(`Claude Wrapped ${YEAR}: reading ${totalFiles} session files (${(totalBytes / 1e9).toFixed(2)} GB) from ${projectsDir}`);
 const noHistory = () => {
   log(`\nNo Claude Code sessions from ${YEAR} were found on this computer, so there's nothing to wrap yet.`);
-  log(`Use Claude Code for a few days and run this again. Older years: add --year ${YEAR - 1}. Claude app user? Export your data from claude.ai (Settings > Privacy > Export data) and add --chat <the zip>.`);
+  log(`Use Claude Code for a few days and run this again. Older years: add --year ${YEAR - 1}. Claude app chats come in with --chat (see prompts/claude-app.md).`);
   process.exit(2);
 };
 if (!totalFiles && !CHAT) noHistory();
@@ -196,7 +206,7 @@ if (CHAT) {
     if (!r.chat.conversations) {
       // The file was read but nothing in it was usable: say why instead of building an empty chat slide.
       const sn = r.seen, yrs = Object.keys(sn.years).sort().reverse();
-      if (!sn.conversations) log(`\nThe chat export has no conversations in it.`);
+      if (!sn.conversations) log(`\nThe chat file has no conversations in it.`);
       else if (!sn.inYear && yrs.length) log(`\nThe chat export has ${sn.conversations.toLocaleString()} chats, but none from ${YEAR}. It has chats from ${yrs.join(', ')}. Try --year ${yrs[0]}.`);
       else {
         log(`\nThe chat export has ${sn.conversations.toLocaleString()} chats and ${sn.messages.toLocaleString()} messages, but none could be read as your prompts. The export format may have changed.`);
@@ -208,7 +218,8 @@ if (CHAT) {
     mergeAgg(A, r.agg);
     for (let i = 0; i < wall.length; i++) wall[i] |= r.minuteMap[i];
     chat = r.chat;
-    log(`  chat export: ${chat.conversations.toLocaleString()} chats from ${YEAR} read in ${((Date.now() - t1) / 1000).toFixed(1)}s`);
+    log(`  chats: ${chat.conversations.toLocaleString()} from ${YEAR} read in ${((Date.now() - t1) / 1000).toFixed(1)}s${r.seen.duplicates ? `, ${r.seen.duplicates} duplicates skipped` : ''}${r.seen.badLines ? `, ${r.seen.badLines} broken lines skipped` : ''}`);
+    if (chat.estimatedChats) log(`  ${chat.estimatedChats.toLocaleString()} chats had no time per message, so their time is estimated from their prompt count.`);
   } catch (e) {
     log(`\nCouldn't read the chat export: ${e.message}`);
     if (!totalFiles) process.exit(2);
@@ -282,7 +293,10 @@ const projects = Object.values(projMap).sort((a, b) => b.minutes - a.minutes || 
 const caseMap = {};
 for (const s of sessionsMain) { const c = (caseMap[s.cat] ||= { name: s.cat, sessions: 0, prompts: 0 }); c.sessions++; c.prompts += s.prompts; }
 const caseTotal = sessionsMain.reduce((a, s) => a + s.prompts, 0) || 1;
-const useCases = Object.values(caseMap).sort((a, b) => b.prompts - a.prompts).map(c => ({ ...c, share: c.prompts / caseTotal }));
+// Shares of the genres are out of the prompts that could be sorted, so a big "Everything else" doesn't shrink them all.
+const sortedTotal = (caseTotal - (caseMap['Everything else']?.prompts || 0)) || 1;
+const useCases = Object.values(caseMap).sort((a, b) => b.prompts - a.prompts)
+  .map(c => ({ ...c, share: c.name === 'Everything else' ? c.prompts / caseTotal : c.prompts / sortedTotal }));
 const top = (o, n = 10) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).slice(0, n).map(([name, count]) => ({ name, count }));
 const toolTotal = Object.values(A.tools || {}).reduce((a, b) => a + b, 0);
 const langTotal = Object.values(A.langs || {}).reduce((a, b) => a + b, 0) || 1;
@@ -348,11 +362,15 @@ const ARCHETYPES = [
 ];
 const persona = ARCHETYPES.reduce((b, a) => (a.score > b.score ? a : b));
 const runnerUp = ARCHETYPES.filter(a => a !== persona).reduce((b, a) => (a.score > b.score ? a : b));
-const meanHour = A.hours.reduce((a, n, h) => a + n * h, 0) / hoursTotal;
+// Builder or Reader: from the tools when there are tool calls, otherwise (chats) from the genres.
+const MAKING = ['Building apps & sites', 'Fixing bugs', 'Automation & agents', 'DevOps & setup', 'Refactoring & cleanup', 'Design & media'];
+const makingShare = MAKING.reduce((a, n) => a + (caseMap[n]?.prompts || 0), 0) / sortedTotal;
+// Owl or Lark: the same peak hour the clock slide names, so the letter never contradicts it.
+const peakH = A.hours.indexOf(Math.max(...A.hours));
 const code = [
-  traits.build >= 0.3 ? 'B' : 'R',
+  (builds + reads ? traits.build >= 0.3 : makingShare >= 0.4) ? 'B' : 'R',
   (A.subagentsSpawned || 0) / sessionsN >= 0.5 ? 'D' : 'S',
-  traits.night > traits.early || meanHour >= 15 ? 'O' : 'L',
+  peakH >= 15 || peakH < 4 ? 'O' : 'L',
   medianSession >= 20 ? 'M' : 'Q',
 ].join('');
 const codeLegend = {
@@ -405,7 +423,8 @@ const data = {
   heat,
   biggestDay: biggest ? { date: biggest, prompts: A.days[biggest].prompts, hours: Math.round((wallByDay[biggest] || 0) / 6) / 10, claudeHours: Math.round(A.days[biggest].minutes / 6) / 10, sessions: A.days[biggest].sessions } : null,
   longestSession: longestSession ? { project: longestSession.project, minutes: longestSession.activeMin, date: dayKey(new Date(longestSession.start)), prompts: longestSession.prompts } : null,
-  receipts: {
+  // Chats known only from their summaries carry too little of the person's own words for the receipts.
+  receipts: !totalFiles && chat && chat.estimatedChats >= chat.conversations ? null : {
     absolutelyRight: A.absolutelyRight || 0, greatQuestion: A.greatQuestion || 0, please: A.please || 0, thanks: A.thanks || 0,
     sorry: A.sorry || 0, swears: A.swears || 0, pushback: A.pushback || 0, interrupts: A.interrupts || 0, allCaps: A.allCaps || 0,
     questions: A.questions || 0, wow: A.wow || 0,
