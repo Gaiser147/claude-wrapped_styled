@@ -1,52 +1,61 @@
 ---
 name: claude-wrapped
-description: Use when someone says "claude wrapped", "/claude-wrapped", "my Claude Wrapped", "my year with Claude", "my year in Claude Code", or asks for a Spotify Wrapped style recap of how they used Claude. Reads the local Claude Code history on this computer (sessions, prompts, models, skills, tools, projects, hours), plus a claude.ai chat export if they give one, then builds a Wrapped-style story page with music, a guess-the-number quiz, a Claude personality, a shareable 1080x1920 summary card, and a 20-second share video, presented by AIS. Nothing is uploaded.
-argument-hint: [path to claude.ai export zip] [--year 2026] [--name Alex]
+description: Use when someone says "claude wrapped", "/claude-wrapped", "my Claude Wrapped", "my year with Claude", "my year in Claude Code", or asks for a Spotify Wrapped style recap of how they used Claude. Works in Claude Code (reads the local session logs) and in the Claude app (a claude.ai data export, or chats collected with the chat-history tools). The code computes every number and the personality with the same rules for everyone, so Wrappeds stay comparable; Claude then writes the personal copy (story, taglines, quips) into copy.json. Builds a Wrapped-style story page with music, a quiz, a Claude personality, a shareable 1080x1920 card and a 20-second share video, presented by AIS. Nothing is uploaded.
+argument-hint: [claude.ai export zip or chats.json] [--year 2026] [--name Alex]
 ---
 
 # Claude Wrapped
 
-One command turns a person's Claude history into a Spotify Wrapped style story: up to 23 full-screen slides with a soundtrack, then a share card and a share video they can save and post. Everything runs on their computer. No API key, no install, no upload.
+One command turns a person's Claude history into a Spotify Wrapped style story: up to 24 full-screen slides with a soundtrack, then a share card and a share video they can save and post. No API key, no install, no upload.
 
-It reads two sources:
+The code is fixed and does the counting. Your job is to get their data in, then write the words. Every number, ranking and the personality type come from the scan, with the same rules for everyone, so two people's Wrappeds can be compared side by side. The sentences around them are yours, written for this one person.
 
-- **Claude Code session logs** on this computer. Always read, and the main source.
-- **A claude.ai chat export**, only when the user provides one. It adds their Claude app chats to the same story, plus an "In the Claude app" slide.
+## Where the data comes from
+
+- **Claude Code** (terminal, IDE, desktop): the session logs on this computer. Read automatically.
+- **The Claude app** (claude.ai, Desktop chat, Cowork): their chats. Either the data export they upload, or chats you collect with your chat-history tools into `chats.json`. See [references/claude-app.md](references/claude-app.md).
+- Both together when they have both: Claude Code logs plus `--chat`.
 
 ## Run it
 
-1. Check Node is there (18 or newer):
+1. Check Node is there (18 or newer): `node --version`. If it's missing, tell them to install Node LTS from nodejs.org and stop.
+
+2. Get the chats, if any:
+   - They gave a claude.ai export (`.zip`, the unzipped folder, or `conversations.json`): pass it with `--chat`.
+   - They say they downloaded the export but gave no path: look for the newest `data-*.zip` in Downloads, say which file you found, and confirm before using it. It holds their private chats.
+   - You're running in the Claude app with no `~/.claude` folder: follow [references/claude-app.md](references/claude-app.md). Ask for the export first, or build `chats.json` from your chat-history tools.
+   - Otherwise, in Claude Code, run without `--chat`. Don't ask about an export unless the scan finds no history.
+
+3. Scan. Pass `--year` and `--name` if they gave them.
 
    ```bash
-   node --version
+   node "<this skill folder>/scripts/wrapped.mjs" [--chat "<export or chats.json>"] --no-open
    ```
 
-   If it's missing, tell them to install Node LTS from nodejs.org and stop.
+   - It prints progress to stderr and the page path to stdout, and writes `claude-wrapped-<year>.json` next to the page (default folder `~/claude-wrapped/`, change with `--out`).
+   - Big histories take a minute or two (about 2 minutes for 30 GB). Run it in the background if you can, and tell them it's scanning.
+   - No history: they've barely used Claude Code here. If they use the Claude app, go to step 2's app route.
+   - Couldn't read the export: it still builds from the Claude Code logs. Tell them what failed.
 
-2. Work out whether there's a chat export to include:
-   - If they gave a path to a claude.ai export (a `.zip`, the unzipped folder, or `conversations.json`), pass it with `--chat`.
-   - If they say they downloaded their export but didn't give a path, look for the newest `data-*.zip` in their Downloads folder, tell them which file you found, and confirm before using it. It holds their private chats.
-   - Otherwise run without `--chat`. Don't ask about an export unless step 3 finds no Claude Code history.
-
-3. Build the Wrapped. Pass any other arguments they gave (`--year`, `--name`). The script prints progress to stderr and the finished page path to stdout, then opens the page in their browser.
+4. Write the copy. Read `claude-wrapped-<year>.json`, then write `copy.json` following [references/copy.md](references/copy.md): a story slide about their year, a personality tagline and description in their words, and the lines where you have something specific to say. Then render it, with no rescan:
 
    ```bash
-   node "<this skill folder>/scripts/wrapped.mjs" [--chat "<export path>"]
+   node "<this skill folder>/scripts/wrapped.mjs" --from "<out>/claude-wrapped-<year>.json" --copy copy.json
    ```
 
-   - Big histories take a minute or two (about 2 minutes for 30 GB). Run it in the background if your harness allows, and tell them it's scanning.
-   - `--no-open` skips opening the browser. `--out <dir>` changes where files go (default `~/claude-wrapped/`).
-   - `--year 2025` builds an earlier year if their history reaches back that far.
-   - If it exits saying there's no history, they've barely used Claude Code on this computer. If they mostly use the Claude app, walk them through the export: on claude.ai or Claude Desktop, Settings > Privacy > Export data. Anthropic emails a download link that expires after 24 hours and isn't available from the phone apps. On Team and Enterprise plans an owner may have to allow it. Then run again with `--chat`.
-   - If it says it couldn't read the export, it still builds from the Claude Code logs when there are any. Tell them what failed.
+   The script checks every line (keys, length, privacy on what reaches the share video) and lists what it dropped. Shorten those and run it again. It takes a second. Without `--no-open` it opens the page in their browser. In the Claude app, hand them the `.html` file instead.
 
-4. Read the JSON written next to the page (`claude-wrapped-<year>.json`) and give them a short teaser, without spoiling the reveals: their hours, top model, and that a personality is waiting at the end. Then give the page path and tell them to turn the sound on and tap through.
+5. Give them a short teaser without spoiling the reveals: their hours, top model or top genre, and that a personality is waiting at the end. Then give the page path and tell them to turn the sound on and tap through.
 
-5. If `coverage.partial` is true in the JSON, tell them in one line: Claude Code deletes sessions older than 30 days by default, so the Claude Code part of their Wrapped starts on `coverage.codeFirstDay`. Adding `"cleanupPeriodDays": 400` to `~/.claude/settings.json` keeps a full year for next time. Don't change their settings for them unless they ask. If they also use the Claude app, a chat export fills in the rest of the year, because claude.ai keeps chat history.
+6. If `coverage.partial` is true, tell them in one line: Claude Code deletes sessions older than 30 days by default, so the Claude Code part starts on `coverage.codeFirstDay`. Adding `"cleanupPeriodDays": 400` to `~/.claude/settings.json` keeps a full year for next time. Don't change their settings unless they ask. A chat export fills in the rest of the year, because claude.ai keeps chat history.
+
+## Comparing with others
+
+`compare` in the JSON holds the same fields for everyone: hours, prompts, active days, longest streak, top percent, API value, top model, top genre, personality key, four-letter code, clock label and which sources were read. The share card shows the same fixed stats in the same layout. Your copy never changes any of it. If they ask how they stack up against a friend, put the two `compare` blocks side by side. When one was chat-only and the other Claude Code, say so, because hours and value aren't measured the same way.
 
 ## What's in the story
 
-Cover, first prompt of the year (typed out), days active as twelve little calendars with the longest streak, a guess-the-hours quiz, hours with Claude, prompts and words (as a shelf of novels), top model reveal, top projects, the Claude app (chats, messages, artifacts, projects, files, longest chat; only with an export), most-played skills, Claude's toolbox, use-case "genres", languages, the Claude clock (peak hour and a time-of-day label), the biggest day, the receipts (please, thank you, "You're absolutely right", Esc presses), the API-price value of the year, a top-percent estimate, the Claude personality (12 types plus a four-letter code), and the share card. The end screen has icon buttons: make a video, share the image, save the image, replay. The video is a 1080x1920 recap of about 20 seconds with the soundtrack, recorded in the browser in real time (MP4 where the browser can, otherwise WebM), sized to stay under about 16 MB.
+Cover, intro, first prompt of the year (typed out), days active as twelve little calendars with the longest streak, a guess-the-hours quiz, hours with Claude, prompts and words (as a shelf of novels), top model reveal, top projects, the Claude app (chats, messages, artifacts, projects, files, longest chat; only with chats), most-played skills, Claude's toolbox, use-case "genres", languages, the Claude clock (peak hour and a time-of-day label), the biggest day, the receipts (please, thank you, "You're absolutely right", Esc presses), the API-price value of the year, a top-percent estimate, your year in your own words (the story slide, only when you write it), the Claude personality (12 types plus a four-letter code), and the share card. The end screen has icon buttons: make a video, share the image, save the image, replay. The video is a 1080x1920 recap of about 20 seconds with the soundtrack, recorded in the browser in real time (MP4 where the browser can, otherwise WebM), sized to stay under about 16 MB.
 
 Slides without data are skipped. A chat-only Wrapped has no model, skills, tools, languages, value, or top-percent slides, because the export doesn't carry that data.
 
@@ -54,6 +63,7 @@ Controls: tap the right side to go forward, the left side to go back, press and 
 
 ## Privacy
 
+- `chats.json` holds their chats. Delete it when you're done unless they want to keep it.
 - The scan reads `~/.claude/projects/**.jsonl`, `~/.claude/history.jsonl`, and `~/.claude/stats-cache.json` (or `CLAUDE_CONFIG_DIR` if set), plus the export file they point it at. Nothing leaves the machine.
 - The page shows the first prompt of the year, project folder names, and the title of their longest chat. The share card and the share video never show prompt text, project names, or chat titles, so they're safe to post.
 - Say so if they ask whether it's safe to share.
@@ -64,6 +74,8 @@ Controls: tap the right side to go forward, the left side to go back, press and 
 - `scripts/scan-worker.mjs`: parses Claude Code transcripts (models, tools, skills, slash commands, MCP, languages, use cases, receipts, active time).
 - `scripts/chat-export.mjs`: reads the claude.ai export (zip, folder, or `conversations.json`) into the same shape.
 - `scripts/common.mjs`: the scoring rules both readers share (genres, receipts, word counts).
+- `scripts/copy.mjs`: the copy keys, their limits, and the checks on `copy.json`.
+- `references/copy.md`: how to write the copy. `references/claude-app.md`: running in the Claude app, and the `chats.json` shape.
 - `assets/template.html`: the story player, the live glow renderer, the music engine, the share card, and the share video. The data and the AIS logos are inlined into it, so the output is one self-contained HTML file.
 - `assets/ais-logo-on-*.png`: the AIS horizontal lockup for the "Presented by" footer. Never recolor it or add effects.
 

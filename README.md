@@ -1,6 +1,8 @@
 # Claude Wrapped
 
-Your year with Claude, told like Spotify Wrapped. Type `/claude-wrapped` in Claude Code, and it turns the history already on your computer into a story: your hours, top model, most-played skills, your biggest day, the receipts, and your Claude personality, with its own music, a share card, and a share video at the end.
+Your year with Claude, told like Spotify Wrapped. Type `/claude-wrapped` in Claude Code or ask for your Claude Wrapped in the Claude app, and it turns your history into a story: your hours, top model, most-played skills, your biggest day, the receipts, and your Claude personality, with its own music, a share card, and a share video at the end.
+
+The code does all the counting, with the same rules for everyone, so you can hold your Wrapped next to a friend's. Then Claude writes the words: a slide about what your year was actually about, your personality's tagline, the little jokes on the receipt. Same stats, a different story for every person.
 
 The look follows Spotify Wrapped 2026: a dark, grainy stage with blurred heat-map glows and ripple rings that pulse with the soundtrack, and one bold, centered statement per slide.
 
@@ -10,7 +12,7 @@ Presented by AIS. An unofficial fan project, not affiliated with Anthropic or Sp
 
 ## What you'll get
 
-Up to 23 full-screen slides you tap through like a story, with a soundtrack that builds as the reveals get bigger. The glows are drawn live and react to the music. These screenshots use sample data from a made-up user, so yours will show your own numbers.
+Up to 24 full-screen slides you tap through like a story, with a soundtrack that builds as the reveals get bigger. The glows are drawn live and react to the music. These screenshots use sample data from a made-up user, so yours will show your own numbers.
 
 | | | | |
 |:---:|:---:|:---:|:---:|
@@ -59,7 +61,7 @@ Start a new Claude Code chat and type:
 /claude-wrapped
 ```
 
-Claude scans your history, builds the page, and opens it in your browser. Turn the sound on and tap through. At the end, pick a color, then share or save your card, or make a video.
+Claude scans your history, writes your copy, builds the page, and opens it in your browser. Turn the sound on and tap through. At the end, pick a color, then share or save your card, or make a video.
 
 You can also run it without Claude:
 
@@ -67,25 +69,33 @@ You can also run it without Claude:
 node ~/.claude/skills/claude-wrapped/scripts/wrapped.mjs
 ```
 
-Options: `--year 2025`, `--name Alex`, `--chat <export zip>`, `--out <folder>`, `--no-open`.
+Options: `--year 2025`, `--name Alex`, `--chat <export zip or chats.json>`, `--out <folder>`, `--no-open`. Run on its own, it uses the default texts. To add your own words later: `--from <the .json it wrote> --copy copy.json` (keys and limits in [references/copy.md](references/copy.md)).
 
 The page is saved to `~/claude-wrapped/claude-wrapped-<year>.html`. It's one file, so you can open it again any time.
 
-## Use the Claude app too?
+## Use the Claude app?
 
-Your Claude Code history is on your computer, but your Claude app chats live on claude.ai. To add them:
+Your Claude Code history is on your computer, but your Claude app chats live on claude.ai. There are two ways to bring them in.
+
+**Inside the Claude app.** Add the skill to Claude (Settings > Capabilities > Skills) and ask for your Claude Wrapped. If chat search is on, Claude can collect this year's chats with its chat-history tools, or you upload your data export. Claude hands you the finished page as a file. Details in [references/claude-app.md](references/claude-app.md).
+
+**The data export**, which is complete and exact:
 
 1. On claude.ai or Claude Desktop, go to Settings > Privacy and click "Export data". It can't be done from the phone apps.
 2. Anthropic emails you a download link. Download the zip right away, because the link expires after 24 hours.
 3. Run `/claude-wrapped` and tell Claude where the zip is, for example "use my export at ~/Downloads/data-2026-12-01.zip".
 
-You don't need to unzip it. On Team and Enterprise plans an owner may need to allow exports first. If you only use the Claude app, you still run this from Claude Code.
+You don't need to unzip it. On Team and Enterprise plans an owner may need to allow exports first.
 
 The export format isn't published, so if your export reads as zero chats, the script prints what it found. Please open an issue with that output (not your chats).
 
+## Compare with friends
+
+Every Wrapped is measured the same way: hours, prompts, days active, streak, top percent, top model, top genre, the personality type and its four-letter code. They sit in the `compare` block of `claude-wrapped-<year>.json` and on the share card in the same layout for everyone. Claude's writing never changes them.
+
 ## Privacy
 
-Everything runs on your computer and nothing is uploaded. The page shows your first prompt of the year, your project folder names, and your longest chat's title. The share card and the share video leave all of those out, so they're safe to post.
+In Claude Code everything runs on your computer and nothing is uploaded. In the Claude app it runs in Claude's own workspace for your conversation, like any file Claude makes for you. The page shows your first prompt of the year, your project folder names, and your longest chat's title. The share card and the share video leave all of those out, so they're safe to post.
 
 ## Want a full year next time?
 
