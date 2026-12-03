@@ -1,6 +1,6 @@
 ---
 name: Claude Wrapped
-description: A year with Claude, told as a 9:16 tap-through story that glows like a heat map and listens to its own soundtrack.
+description: A year with Claude, told as a 9:16 swipe-through story that glows like a heat map and listens to its own soundtrack.
 colors:
   charcoal: "#1B1B1B"
   stage-black: "#151515"

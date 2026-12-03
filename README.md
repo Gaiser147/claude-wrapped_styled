@@ -33,7 +33,7 @@
 Install the Claude Wrapped skill from https://github.com/Gaiser147/claude-wrapped_styled into ~/.claude/skills/claude-wrapped, then make my Claude Wrapped.
 ```
 
-Claude installs the skill, scans your history, writes your story and opens the page. Turn the sound on and tap through.
+Claude installs the skill, scans your history, writes your story and opens the page. Turn the sound on and swipe up through it.
 
 **Claude app.** [Download the skill](https://github.com/Gaiser147/claude-wrapped_styled/archive/refs/heads/main.zip), upload the zip in Claude under **Settings > Capabilities > Skills** (code execution on), then ask: *"Make my Claude Wrapped."*
 
@@ -53,7 +53,7 @@ Then type `/claude-wrapped` in Claude Code. On Windows, clone into `"$env:USERPR
 
 ## What's inside
 
-Up to 24 full-screen slides you tap through like a story. The soundtrack builds as the reveals get bigger, and the glows are drawn live and pulse with the music. These screenshots use sample data from a made-up user.
+Up to 24 full-screen slides you swipe up through like a story (or scroll, on a computer). The soundtrack builds as the reveals get bigger, and the glows are drawn live and pulse with the music. These screenshots use sample data from a made-up user.
 
 | | | | |
 |:---:|:---:|:---:|:---:|
