@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claude Wrapped: your year with Claude, wrapped</title>
+<meta name="description" content="A Wrapped-style story of your year with Claude: your hours, top model, skills on repeat, the receipts and your Claude personality, built from your own history. Copy one prompt into Claude Code to get yours.">
+<meta name="theme-color" content="#1B1B1B">
+<meta property="og:title" content="Claude Wrapped">
+<meta property="og:description" content="Your year with Claude, wrapped. Copy one prompt into Claude Code and get yours.">
+<meta property="og:image" content="https://gaiser147.github.io/claude-wrapped_styled/og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !/[?&]intro=0/.test(location.search)) document.documentElement.classList.add('intro');</script>
+<style>
+/* Archivo (SIL OFL 1.1), self-hosted */
+@font-face{font-family:"Archivo";font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:block;src:url(fonts/archivo-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Archivo";font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:block;src:url(fonts/archivo-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  --char:#1B1B1B; --white:#F7F6F2; --green:#1ED760;
+  --lime:#CDEE7C; --lav:#A8A4FF; --coral:#FF8F85; --cyan:#8DEBF0;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --pad:clamp(16px,3.2vw,40px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#151515;color:var(--white);font-family:var(--display);font-synthesis:none;-webkit-tap-highlight-color:transparent}
+body{overflow:hidden}
+::selection{background:var(--green);color:#111}
+:focus-visible{outline:2px solid var(--white);outline-offset:3px}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+button{font:inherit;color:inherit}
+
+/* ---------- the stage: the whole viewport ---------- */
+.stage{position:fixed;inset:0;overflow:clip;background:#151515;color:var(--ac,var(--lime));display:grid;grid-template-rows:auto 1fr auto;transition:color .6s var(--ease)}
+#glow{position:absolute;inset:-6%;width:112%;height:112%;z-index:0;pointer-events:none;filter:blur(clamp(10px,2.2vmax,34px)) saturate(1.15)}
+.grain{position:absolute;inset:-40%;pointer-events:none;z-index:40;opacity:.5;background-size:140px 140px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -2.2 1.32'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:soft-light;animation:grain 1s steps(10) infinite}
+.grain.b{opacity:.07;mix-blend-mode:normal;animation-delay:-.45s;background-position:37px 61px}
+@keyframes grain{0%{transform:translate(0,0)}10%{transform:translate(-6%,3%)}20%{transform:translate(4%,-7%)}30%{transform:translate(-9%,-2%)}40%{transform:translate(7%,6%)}50%{transform:translate(-3%,8%)}60%{transform:translate(9%,-4%)}70%{transform:translate(-7%,5%)}80%{transform:translate(2%,-9%)}90%{transform:translate(5%,2%)}100%{transform:translate(0,0)}}
+
+/* ---------- top: story segments, now-playing pill, fullscreen ---------- */
+.top{position:relative;z-index:30;padding:calc(var(--pad) * .8) var(--pad) 0;display:grid;gap:14px}
+.segs{display:flex;gap:6px;height:3px;transition:opacity .5s var(--ease)}
+.segs i{flex:1;border-radius:9px;background:rgba(247,246,242,.28);overflow:hidden}
+.segs i b{display:block;height:100%;width:0;background:var(--white)}
+.chrome{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:12px;color:var(--white)}
+.pill{justify-self:center;padding:10px 18px;border-radius:99px;background:rgba(20,20,20,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:500;font-size:13px;line-height:1.1;letter-spacing:.01em;white-space:nowrap}
+.pill b{font-weight:800;font-variation-settings:"wdth" 100;text-transform:uppercase;letter-spacing:.02em}
+.round{all:unset;cursor:pointer;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(20,20,20,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .25s var(--ease),background .2s}
+.round:hover{background:rgba(40,40,40,.7)}.round:active{transform:scale(.92)}
+.round:focus-visible{outline:2px solid var(--white);outline-offset:3px}
+.round svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.round[hidden],.btn[hidden],.cmd[hidden]{display:none}
+#btnFull{grid-column:3}
+
+/* ---------- centre ---------- */
+main{position:relative;z-index:20;display:flex;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:clamp(8px,2vh,20px) var(--pad);min-height:0;text-shadow:0 0 28px rgba(27,27,27,.85),0 0 10px rgba(27,27,27,.6)}
+main::-webkit-scrollbar{display:none}
+.home{margin:auto;width:min(100%,1180px);display:flex;flex-direction:column;align-items:center;text-align:center}
+.pre{font-weight:500;font-size:clamp(17px,min(2.4vw,3.2vh),30px);line-height:1.2;margin-bottom:clamp(10px,2vh,22px)}
+h1{font-weight:800;font-variation-settings:"wdth" 125;font-size:clamp(40px,min(10.6vw,12.4vh),136px);line-height:.96;letter-spacing:-.025em;text-wrap:balance;max-width:14ch}
+h1 .year{font-variant-numeric:tabular-nums}
+.lede{font-weight:450;font-size:clamp(16px,min(1.7vw,2.4vh),21px);line-height:1.4;max-width:46ch;margin-top:clamp(14px,2.6vh,28px);color:var(--white);text-wrap:pretty}
+
+/* platform switch */
+.switch{display:inline-flex;gap:4px;margin-top:clamp(18px,3.4vh,36px);padding:4px;border-radius:99px;background:rgba(20,20,20,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-shadow:none}
+.switch button{all:unset;cursor:pointer;padding:9px 16px;border-radius:99px;font-weight:700;font-size:14px;line-height:1;color:rgba(247,246,242,.72);transition:background .25s,color .25s}
+.switch button[aria-pressed="true"]{background:var(--white);color:#111}
+.switch button:focus-visible{outline:2px solid var(--white);outline-offset:2px}
+
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:clamp(14px,2.4vh,22px);text-shadow:none}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border-radius:99px;font-weight:800;font-variation-settings:"wdth" 118;font-size:clamp(16px,1.5vw,19px);line-height:1;transition:transform .25s var(--ease),background .25s,color .25s,border-color .25s;white-space:nowrap}
+.btn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn svg.fill{fill:currentColor;stroke:none}
+.btn:hover{transform:scale(1.035)}.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:2px solid var(--white);outline-offset:4px}
+.btn.go{background:var(--green);color:#111}
+.btn.go.done{background:var(--white)}
+.btn.ghost{background:#1E1E1E;color:var(--white);border:2px solid var(--ac,var(--lime))}
+.btn.ghost:hover{background:#262626}
+
+.cmd{position:relative;margin-top:clamp(14px,2.4vh,22px);width:min(100%,640px);border-radius:16px;background:rgba(14,14,14,.74);border:1px solid color-mix(in srgb,var(--ac,var(--lime)) 50%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-align:left;text-shadow:none}
+.cmd p{font:500 clamp(12.5px,1.15vw,14.5px)/1.55 var(--mono);color:var(--white);padding:14px 18px;user-select:all;-webkit-user-select:all;cursor:text}
+.cmd p .p{color:var(--ac,var(--lime));user-select:none;-webkit-user-select:none}
+.cmd ol{list-style:none;counter-reset:s;padding:14px 18px;display:grid;gap:8px;font-weight:450;font-size:clamp(14px,1.2vw,16px);line-height:1.4;color:var(--white)}
+#cmdApp{width:min(100%,900px)}
+@media (min-width:900px){.cmd ol{grid-template-columns:repeat(3,1fr);gap:18px}}
+.cmd ol li{counter-increment:s;display:grid;grid-template-columns:22px 1fr;gap:8px}
+.cmd ol li::before{content:counter(s);font-weight:800;font-variation-settings:"wdth" 125;color:var(--ac,var(--lime))}
+.cmd ol b{font-weight:700}
+.sample{margin-top:12px;font-weight:450;font-size:13px;line-height:1.4;color:rgba(247,246,242,.82)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- bottom ---------- */
+footer{position:relative;z-index:30;padding:0 var(--pad) calc(var(--pad) * .7);display:grid;justify-items:center;gap:8px;text-align:center;color:var(--white);text-shadow:0 0 14px rgba(27,27,27,.9)}
+.presented{display:flex;align-items:center;gap:10px;font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.presented img{height:24px;width:auto}
+.fine{font-weight:450;font-size:12px;line-height:1.4;color:rgba(247,246,242,.8)}
+.fine a{color:var(--white)}
+
+/* ---------- intro ---------- */
+.frames{position:absolute;inset:0;display:grid;place-items:center;padding:0 var(--pad);pointer-events:none;z-index:25}
+.frame{grid-area:1/1;text-align:center;font-weight:800;font-variation-settings:"wdth" 125;font-size:clamp(44px,min(11.5vw,14vh),168px);line-height:.98;letter-spacing:-.025em;max-width:12ch;opacity:0;text-wrap:balance}
+.frame.on{animation:frameIn 1.36s var(--ease) both}
+@keyframes frameIn{0%{opacity:0;transform:scale(1.18);filter:blur(22px)}22%{opacity:1;transform:none;filter:none}78%{opacity:1;transform:none;filter:none}100%{opacity:0;transform:translateY(-18px);filter:blur(8px)}}
+html.intro .home,html.intro footer,html.intro .chrome{opacity:0}
+.land .home>*,.land footer,.land .chrome{animation:rise .9s var(--ease) both}
+.land .home>:nth-child(1){animation-delay:.05s}.land .home>:nth-child(2){animation-delay:.12s;animation-name:blurin;animation-duration:1.1s}
+.land .home>:nth-child(3){animation-delay:.4s}.land .home>:nth-child(4){animation-delay:.55s}.land .home>:nth-child(5){animation-delay:.65s}
+.land .home>:nth-child(6){animation-delay:.75s}.land .home>:nth-child(7){animation-delay:.85s}.land .chrome{animation-delay:.6s}.land footer{animation-delay:.95s}
+@keyframes rise{from{opacity:0;transform:translateY(22px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes blurin{from{opacity:0;transform:scale(1.16);filter:blur(24px)}to{opacity:1;transform:none;filter:none}}
+.skip{position:absolute;inset:0;z-index:35;cursor:pointer;background:none;border:0}
+.skip[hidden]{display:none}
+.hint{position:absolute;left:0;right:0;bottom:calc(var(--pad) * .9);z-index:36;text-align:center;font-weight:500;font-size:13px;color:rgba(247,246,242,.78);pointer-events:none;transition:opacity .4s}
+
+/* ---------- preview ---------- */
+.preview{position:fixed;inset:0;z-index:100;background:#0E0E0E;opacity:0;transition:opacity .45s var(--ease)}
+.preview.on{opacity:1}
+.preview iframe{width:100%;height:100%;border:0;display:block}
+
+/* ---------- small and short screens ---------- */
+@media (max-width:560px){
+  .actions{flex-direction:column;align-items:stretch;width:100%}
+  .btn{min-height:54px}
+  .cmd{width:100%}
+  .pill{font-size:12px;padding:9px 14px}
+}
+@media (max-height:640px) and (min-width:561px){ .lede{display:none} }
+@media (max-height:560px){ .cmd{display:none} .switch{margin-top:12px} }
+@media (prefers-reduced-motion:reduce){
+  .grain{animation:none}
+  .land .home>*,.land footer,.land .chrome{animation:none}
+  .btn,.round{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" style="--ac:var(--lime)">
+  <canvas id="glow" width="96" height="96" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div><div class="grain b" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="segs" id="segs" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i></div>
+    <div class="chrome">
+      <span></span>
+      <div class="pill"><b>Claude Wrapped</b> &#8226; <span class="year">2026</span></div>
+      <button class="round" id="btnFull" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" id="icoFull"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <div class="frames" id="frames" aria-hidden="true">
+      <div class="frame" style="color:var(--lav)">Every prompt.</div>
+      <div class="frame" style="color:var(--coral)">Every late night.</div>
+      <div class="frame" style="color:var(--cyan)">Every skill on repeat.</div>
+    </div>
+    <div class="home" id="home">
+      <p class="pre">It's here.</p>
+      <h1>Your <span class="year">2026</span> Claude Wrapped</h1>
+      <p class="lede">Your hours, your top model, the skills you played on repeat and your Claude personality, told as a story with its own soundtrack. Built from your own history. Nothing is uploaded.</p>
+      <div class="switch" role="group" aria-label="Where you use Claude">
+        <button type="button" id="tabCode" aria-pressed="true">Claude Code</button>
+        <button type="button" id="tabApp" aria-pressed="false">Claude app</button>
+      </div>
+      <div class="actions">
+        <button class="btn go" id="btnCopy" type="button"><svg viewBox="0 0 24 24" id="icoCopy"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg><span id="copyLabel">Copy install prompt</span></button>
+        <a class="btn go" id="btnZip" hidden href="https://github.com/Gaiser147/claude-wrapped_styled/archive/refs/heads/main.zip"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download the skill</a>
+        <button class="btn ghost" id="btnPreview" type="button"><svg viewBox="0 0 24 24" class="fill"><path d="M7 4.5v15l12.5-7.5z"/></svg>Watch the preview</button>
+      </div>
+      <div class="cmd" id="cmdCode"><p><span class="p">&gt; </span><span id="prompt">Install the Claude Wrapped skill from https://github.com/Gaiser147/claude-wrapped_styled into ~/.claude/skills/claude-wrapped, then make my Claude Wrapped.</span></p></div>
+      <div class="cmd" id="cmdApp" hidden><ol>
+        <li><span>Download the skill (a zip, keep it zipped).</span></li>
+        <li><span>In Claude, open <b>Settings &gt; Capabilities</b>, turn on code execution and upload the zip under <b>Skills</b>.</span></li>
+        <li><span>Ask Claude: <b>&#8220;Make my Claude Wrapped.&#8221;</b> It reads your chats or your data export and hands you the page.</span></li>
+      </ol></div>
+      <p class="sample" id="sampleNote">The preview uses sample data from a made-up user. Paste the prompt into Claude Code to get yours.</p>
+      <p class="sr" id="status" role="status" aria-live="polite"></p>
+    </div>
+  </main>
+
+  <footer>
+    <div class="presented">Presented by <img src="ais.png" alt="AIS"></div>
+    <p class="fine">An unofficial fan project, not affiliated with Anthropic or Spotify. <a href="https://github.com/Gaiser147/claude-wrapped_styled">Source and docs on GitHub</a></p>
+  </footer>
+
+  <button class="skip" id="skip" aria-label="Skip the intro" hidden></button>
+  <p class="hint" id="hint" aria-hidden="true" hidden>Tap to skip</p>
+</div>
+
+<script>
+const PROMPT = document.getElementById('prompt').textContent.trim();
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = s => document.querySelector(s);
+const stage = $('#stage');
+// the Wrapped year: the current year, or last year in early January
+{ const d = new Date(); const y = d.getMonth() === 0 && d.getDate() < 15 ? d.getFullYear() - 1 : d.getFullYear(); document.querySelectorAll('.year').forEach(e => e.textContent = y); }
+
+/* ---------- glow: the same live heat field the Wrapped uses, sized to the viewport ---------- */
+const RAMPS = {
+  thermal: [[0, '#2F8F2A'], [.22, '#49B83A'], [.42, '#EE5B52'], [.58, '#8E80FF'], [.74, '#59D8E2'], [.92, '#DDFBFF']],
+  aurora:  [[0, '#3A22B8'], [.25, '#7464FF'], [.48, '#5CD9E6'], [.68, '#8CC83C'], [.88, '#D9FF9E']],
+  ember:   [[0, '#7A2A22'], [.24, '#E8544A'], [.46, '#3FD46C'], [.64, '#3A86FF'], [.86, '#B4F4FF']],
+};
+const Glow = (() => {
+  const perm = new Uint8Array(512);
+  { const p = [...Array(256).keys()]; let s = 1337; for (let i = 255; i > 0; i--) { s = (s * 16807) % 2147483647; const j = s % (i + 1); [p[i], p[j]] = [p[j], p[i]]; } for (let i = 0; i < 512; i++) perm[i] = p[i & 255]; }
+  const sm = t => t * t * (3 - 2 * t), L = (a, b, t) => a + (b - a) * t;
+  const hh = (x, y, z) => perm[perm[perm[x & 255] + (y & 255)] + (z & 255)] / 255;
+  function noise(x, y, z) {
+    const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), fx = sm(x - X), fy = sm(y - Y), fz = sm(z - Z);
+    return L(L(L(hh(X, Y, Z), hh(X + 1, Y, Z), fx), L(hh(X, Y + 1, Z), hh(X + 1, Y + 1, Z), fx), fy),
+             L(L(hh(X, Y, Z + 1), hh(X + 1, Y, Z + 1), fx), L(hh(X, Y + 1, Z + 1), hh(X + 1, Y + 1, Z + 1), fx), fy), fz);
+  }
+  const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const luts = {};
+  function lut(stops) {
+    const key = stops.map(s => s.join(':')).join('|'); if (luts[key]) return luts[key];
+    const out = new Uint8ClampedArray(256 * 4), S = stops.map(([p, c]) => [p, hex(c)]);
+    for (let i = 0; i < 256; i++) {
+      const h = i / 255; let j = 0; while (j < S.length - 2 && h > S[j + 1][0]) j++;
+      const [p0, c0] = S[j], [p1, c1] = S[j + 1], k = Math.max(0, Math.min(1, (h - p0) / ((p1 - p0) || 1)));
+      for (let c = 0; c < 3; c++) out[i * 4 + c] = L(c0[c], c1[c], k);
+      out[i * 4 + 3] = 255 * sm(Math.max(0, Math.min(1, (h - .04) / .2)));
+    }
+    return luts[key] = out;
+  }
+  // A is height / width, so rings stay round on any screen
+  function heat(src, u, v, t, k, A) {
+    const n = noise(u * 2.3 + 11, v * 2.3 * A, t * .13); let h = 0;
+    for (const s of src) {
+      const grow = 1 + .14 * k;
+      if (s.edge) {
+        const d = s.edge === 'top' ? v : 1 - v;
+        const e = 1 - (d + (n - .5) * .26) / ((s.reach || .3) * grow);
+        if (e > 0) { const band = .5 + .5 * Math.cos(((d + (n - .5) * .2) * (s.freq || 7) * Math.max(1, A) - t * .22 - k * .3) * 6.2832);
+          h = Math.max(h, Math.pow(e, .8) * (.42 + .58 * band) * (.8 + .4 * noise(u * 4.2 + 3, v * 4.2 * A, t * .22 + 5))); }
+      } else {
+        const dx = (u - s.x) / Math.max(1, A), dy = (v - s.y) * A / Math.max(1, A), d = Math.sqrt(dx * dx + dy * dy);
+        let env = 1 - d / ((s.reach || .6) * grow);
+        if (s.hole) env *= sm(Math.max(0, Math.min(1, (d - s.hole) / .2)));
+        if (env > 0) { const band = .5 + .5 * Math.cos((d * (s.freq || 5) - t * (s.speed || .22) - k * .35) * 6.2832 + (n - .5) * 2.6); h = Math.max(h, Math.pow(env, .7) * (.28 + .72 * band) * (s.amp || 1)); }
+      }
+    }
+    return Math.min(1, h);
+  }
+  const cv = $('#glow'), g = cv.getContext('2d');
+  let W = 96, H = 96, A = 1, img;
+  function size() { const r = innerHeight / Math.max(1, innerWidth); A = r; W = r > 1 ? 72 : 128; H = Math.max(48, Math.min(200, Math.round(W * r))); cv.width = W; cv.height = H; img = g.createImageData(W, H); }
+  size(); addEventListener('resize', size);
+  let cur = null, prev = null, mix = 1, t = 0, last = 0, since = 0, kick = 0;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(.1, (now - (last || now)) / 1000); last = now;
+    if (!cur || document.hidden) return;
+    t += dt * (RM ? .15 : 1); since += dt; mix = Math.min(1, mix + dt / .9);
+    const ph = t % 2.143; let k = RM ? 0 : .35 * Math.exp(-ph * 4) + kick; kick *= Math.pow(.04, dt);
+    const live = c => {
+      if (!c) return c; let src = typeof c.src === 'function' ? c.src() : c.src;
+      if (c.build) src = src.map(s => ({ ...s, reach: (s.reach || .6) * (.45 + .75 * Math.min(1, since / c.build)) }));
+      return { ramp: c.ramp, src };
+    };
+    const a = live(cur), b = live(prev), la = lut(a.ramp), lb = b ? lut(b.ramp) : null, d = img.data;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const u = x / (W - 1), v = y / (H - 1), o = (y * W + x) * 4;
+      const ia = Math.round(heat(a.src, u, v, t, Math.min(1.2, k), A) * 255) * 4;
+      if (!lb || mix >= 1) { d[o] = la[ia]; d[o + 1] = la[ia + 1]; d[o + 2] = la[ia + 2]; d[o + 3] = la[ia + 3]; continue; }
+      const ib = Math.round(heat(b.src, u, v, t, Math.min(1.2, k), A) * 255) * 4;
+      for (let c = 0; c < 4; c++) d[o + c] = L(lb[ib + c], la[ia + c], mix);
+    }
+    g.putImageData(img, 0, 0);
+  }
+  requestAnimationFrame(frame);
+  return { set(c) { prev = cur; cur = c; mix = prev ? 0 : 1; since = 0; }, pulse(v) { kick = Math.min(1, kick + v); } };
+})();
+
+/* ---------- pointer: the ripple leans toward you and pulses when you move ---------- */
+// ring sizes as a share of the viewport height, whatever the screen's shape
+const vr = h => innerWidth > innerHeight ? h * innerHeight / innerWidth : h;
+const P = { x: .5, y: .7, tx: .5, ty: .7 };
+let moved = -1e9;
+addEventListener('pointermove', e => {
+  if (!e.clientX && !e.clientY) return; // a synthetic move at the corner, not a person
+  const nx = e.clientX / innerWidth, ny = e.clientY / innerHeight; const sp = Math.hypot(nx - P.tx, ny - P.ty);
+  P.tx = nx; P.ty = ny; moved = performance.now(); Glow.pulse(Math.min(.12, sp * .9)); }, { passive: true });
+addEventListener('pointerdown', e => { if (e.clientX || e.clientY) { P.tx = e.clientX / innerWidth; P.ty = e.clientY / innerHeight; moved = performance.now(); } Glow.pulse(.45); }, { passive: true });
+// idle: after a few quiet seconds the ripple drifts on its own
+(function ease(now) {
+  if (!RM && now - moved > 4000) { const s = now / 1000; P.tx = .5 + .2 * Math.sin(s * .23); P.ty = .62 + .1 * Math.sin(s * .17 + 1.3); }
+  P.x += (P.tx - P.x) * .035; P.y += (P.ty - P.y) * .035; requestAnimationFrame(ease); })(0);
+const HOME = { ramp: RAMPS.thermal, src: () => [
+  { x: .5 + (P.x - .5) * .5, y: 1.04 - (P.y - .5) * .06, reach: vr(innerWidth > innerHeight ? .6 : .42), freq: 5.2 },
+  { edge: 'top', reach: innerWidth > innerHeight ? .15 : .1 },
+] };
+
+/* ---------- intro: three frames, then the start screen ---------- */
+const frames = [...document.querySelectorAll('.frame')];
+const FR = [
+  { ac: 'var(--lav)', glow: { ramp: RAMPS.aurora, src: [{ x: .5, y: .5, reach: 1, freq: 4.4, speed: .5, hole: .3 }], build: 1.2 } },
+  { ac: 'var(--coral)', glow: { ramp: RAMPS.ember, src: () => [{ x: .5, y: 1.04, reach: vr(.46), freq: 5 }, { edge: 'top', reach: .12 }] } },
+  { ac: 'var(--cyan)', glow: { ramp: RAMPS.aurora, src: () => [{ x: .5, y: -.04, reach: vr(.44), freq: 5.2 }, { edge: 'bottom', reach: .12 }] } },
+];
+const SEG = 1.32;
+let introTimer = null, landed = false;
+function land() {
+  if (landed) return; landed = true; clearTimeout(introTimer);
+  frames.forEach(f => f.classList.remove('on'));
+  document.documentElement.classList.remove('intro'); stage.classList.add('land');
+  stage.style.setProperty('--ac', 'var(--lime)'); Glow.set(HOME);
+  $('#segs').style.opacity = 0; $('#skip').hidden = true; $('#hint').hidden = true;
+  setTimeout(() => stage.classList.remove('land'), 2200);
+}
+function intro() {
+  if (RM || !document.documentElement.classList.contains('intro')) { $('#segs').style.opacity = 0; Glow.set(HOME); return; }
+  $('#skip').hidden = false; $('#hint').hidden = false;
+  const bars = [...document.querySelectorAll('.segs b')];
+  let i = 0;
+  const step = () => {
+    if (landed) return;
+    if (i >= FR.length) return land();
+    frames.forEach((f, j) => f.classList.toggle('on', j === i));
+    stage.style.setProperty('--ac', FR[i].ac); Glow.set(FR[i].glow); Glow.pulse(.6);
+    bars.forEach((b, j) => { b.style.transition = 'none'; b.style.width = j < i ? '100%' : '0'; });
+    const b = bars[i]; requestAnimationFrame(() => requestAnimationFrame(() => { b.style.transition = 'width ' + SEG + 's linear'; b.style.width = '100%'; }));
+    i++; introTimer = setTimeout(step, SEG * 1000);
+  };
+  document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 900))]).then(step) : step();
+}
+$('#skip').addEventListener('click', () => { goFull(); land(); });
+addEventListener('keydown', e => { if (!landed && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape' || e.key === 'ArrowRight')) { e.preventDefault(); land(); } });
+
+/* ---------- full screen, where the browser allows it ---------- */
+const fsEl = document.documentElement;
+const canFull = !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen);
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function goFull() { if (!canFull || isFull()) return; try { const r = (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl, { navigationUI: 'hide' }); r && r.catch && r.catch(() => {}); } catch {} }
+function exitFull() { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch {} }
+const btnFull = $('#btnFull');
+if (canFull) btnFull.hidden = false;
+const syncFull = () => { const on = isFull(); btnFull.setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen');
+  $('#icoFull').innerHTML = on ? '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>' : '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'; };
+document.addEventListener('fullscreenchange', syncFull); document.addEventListener('webkitfullscreenchange', syncFull);
+btnFull.addEventListener('click', () => isFull() ? exitFull() : goFull());
+
+/* ---------- Claude Code or the Claude app ---------- */
+function platform(app) {
+  $('#tabCode').setAttribute('aria-pressed', String(!app)); $('#tabApp').setAttribute('aria-pressed', String(app));
+  $('#btnCopy').hidden = app; $('#btnZip').hidden = !app; $('#cmdCode').hidden = app; $('#cmdApp').hidden = !app;
+  $('#sampleNote').textContent = app ? 'The preview uses sample data from a made-up user. Your own Wrapped comes from your chats.' : 'The preview uses sample data from a made-up user. Paste the prompt into Claude Code to get yours.';
+  Glow.pulse(.3);
+}
+$('#tabCode').addEventListener('click', () => platform(false));
+$('#tabApp').addEventListener('click', () => platform(true));
+
+/* ---------- copy the prompt ---------- */
+let copyTimer;
+async function copy() {
+  let ok = false;
+  try { await navigator.clipboard.writeText(PROMPT); ok = true; } catch {
+    const ta = document.createElement('textarea'); ta.value = PROMPT; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch {} ta.remove();
+  }
+  const b = $('#btnCopy');
+  if (ok) {
+    b.classList.add('done'); $('#copyLabel').textContent = 'Copied'; $('#sampleNote').textContent = 'Now paste it into Claude Code and press Enter.';
+    $('#icoCopy').innerHTML = '<path d="M5 12.5l4.5 4.5L19 7.5"/>'; $('#status').textContent = 'Install prompt copied. Paste it into Claude Code.'; Glow.pulse(.9);
+  } else {
+    $('#copyLabel').textContent = 'Select the prompt below to copy it'; $('#status').textContent = 'Copying was blocked. Select the prompt text to copy it.';
+    const r = document.createRange(); r.selectNodeContents($('#prompt')); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  }
+  clearTimeout(copyTimer);
+  copyTimer = setTimeout(() => { b.classList.remove('done'); platform($('#tabApp').getAttribute('aria-pressed') === 'true'); $('#copyLabel').textContent = 'Copy install prompt'; $('#icoCopy').innerHTML = '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/>'; }, 3200);
+}
+$('#btnCopy').addEventListener('click', copy);
+
+/* ---------- the preview: the real Wrapped, with sample data, full screen ---------- */
+let pv = null;
+function openPreview() {
+  if (pv) return;
+  goFull();
+  pv = document.createElement('div'); pv.className = 'preview';
+  pv.innerHTML = '<iframe src="demo.html?demo=1&start=1&embed=1" title="Claude Wrapped preview with sample data" allow="autoplay; fullscreen; clipboard-write; web-share"></iframe>';
+  document.body.appendChild(pv); requestAnimationFrame(() => pv.classList.add('on'));
+  const f = pv.querySelector('iframe'); f.addEventListener('load', () => f.focus());
+  stage.setAttribute('aria-hidden', 'true'); stage.inert = true;
+}
+function closePreview() {
+  if (!pv) return; const el = pv; pv = null; el.classList.remove('on'); setTimeout(() => el.remove(), 450);
+  stage.removeAttribute('aria-hidden'); stage.inert = false; $('#btnPreview').focus();
+}
+$('#btnPreview').addEventListener('click', openPreview);
+addEventListener('message', e => { if (e.origin === location.origin && e.data === 'wrapped:close') closePreview(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && pv && !isFull()) closePreview(); });
+
+intro();
+introTimer = introTimer || null;
+</script>
+</body>
+</html>

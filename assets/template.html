@@ -144,7 +144,7 @@ body{display:grid;place-items:center}
 .ib .badge{position:absolute;top:-.6cqw;right:-.6cqw;width:6.4cqw;height:6.4cqw;border-radius:50%;background:var(--white);color:#111;display:none;place-items:center;box-shadow:0 .6cqw 1.6cqw rgba(0,0,0,.4)}
 .ib .badge svg{width:3.6cqw;height:3.6cqw;stroke-width:2.6}
 .ib.ready .badge{display:grid}
-.ib[hidden]{display:none}
+.ib[hidden],.chrome button[hidden]{display:none}
 .ib:focus-visible{outline:.6cqw solid var(--green);outline-offset:.8cqw}
 .vstatus{min-height:4.4cqw;margin-top:2.4cqw;text-align:center;font-weight:600;font-size:2.9cqw;line-height:1.4;color:var(--green);font-variant-numeric:tabular-nums}
 .presented{display:flex;align-items:center;justify-content:center;gap:2.4cqw;margin-top:3.2cqw;font-weight:700;font-size:2.6cqw;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:var(--white);opacity:.85}
@@ -178,6 +178,7 @@ body{display:grid;place-items:center}
     <button id="btnBack" aria-label="Previous slide"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
     <div class="pill"><span id="brandline"></span></div>
     <span class="right">
+      <button id="btnClose" aria-label="Close the preview" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <button id="btnPause" aria-label="Pause"><svg viewBox="0 0 24 24" id="icoPause"><path d="M8 5v14M16 5v14"/></svg></button>
       <button id="btnSound" aria-label="Sound"><svg viewBox="0 0 24 24" id="icoSound"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.2 6.5a7.5 7.5 0 0 1 0 11" id="icoWaves"/></svg></button>
     </span>
@@ -1034,8 +1035,13 @@ const Player = (() => {
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) Music.suspend(); else if (!paused) Music.resume(); });
 
+  // ?embed=1: inside the project site's preview, with a close button that hands control back to the page
+  if (params.has('embed') && window.parent !== window) { const c = $('#btnClose'); c.hidden = false; c.onclick = e => { e.stopPropagation(); Music.suspend(); window.parent.postMessage('wrapped:close', location.origin); }; }
+  // a preview opened by a tap on the parent page may start with the audio still locked; the next tap here unlocks it
+  stage.addEventListener('pointerdown', () => { if (started && !paused && Music.on) Music.resume(); });
   show(0);
   document.getElementById('startBtn').onclick = e => { e.stopPropagation(); begin(); };
+  if (params.has('start')) begin();
   raf = requestAnimationFrame(loop);
   return { go: i => { if (!started) begin(); show(i); }, resumeAfter: ms => { waitUntil = performance.now() + ms; }, get idx() { return idx; }, count: S.length };
 })();
