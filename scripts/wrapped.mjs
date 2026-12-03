@@ -2,7 +2,8 @@
 // Claude Wrapped: reads your local Claude Code history and builds a
 // Wrapped-style story page. Everything stays on this computer.
 //
-//   node wrapped.mjs [--year 2026] [--name Alex] [--chat <claude.ai export .zip or folder>] [--out <dir>] [--no-open]
+//   node wrapped.mjs [--year 2026] [--name Alex] [--chat <claude.ai export .zip or folder, or chats.json>] [--out <dir>] [--no-open]
+//   node wrapped.mjs --from <claude-wrapped-2026.json> --copy <copy.json>   (re-render with Claude's words, no rescan)
 //
 import fs from 'node:fs';
 import os from 'node:os';
@@ -11,6 +12,7 @@ import { Worker } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
 import { execSync, spawn } from 'node:child_process';
 import { scanChatExport } from './chat-export.mjs';
+import { checkCopy } from './copy.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SKILL = path.resolve(HERE, '..');
@@ -24,6 +26,53 @@ const CHAT = (v => (v && v !== true ? String(v) : null))(arg('chat', null));
 const OUT_DIR = path.resolve(String(arg('out', path.join(os.homedir(), 'claude-wrapped'))));
 const CLAUDE_DIR = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
 const log = (...a) => process.stderr.write(a.join(' ') + '\n');
+const FROM = (v => (v && v !== true ? String(v) : null))(arg('from', null));
+const COPY = (v => (v && v !== true ? String(v) : null))(arg('copy', null));
+
+// ---------- render: stats JSON (+ Claude's copy) -> one self-contained page ----------
+function render(data) {
+  if (COPY) {
+    try {
+      const { copy, warnings } = checkCopy(JSON.parse(fs.readFileSync(path.resolve(COPY), 'utf8')), data);
+      data.copy = copy;
+      log(`Copy: ${Object.keys(copy).length} texts from ${path.basename(COPY)}${warnings.length ? `, ${warnings.length} dropped:` : ''}`);
+      for (const w of warnings) log('  - ' + w);
+    } catch (e) { log(`Couldn't read ${COPY} (${e.message}). Building with the default texts.`); }
+  }
+  const year = data.year;
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+  const jsonPath = path.join(OUT_DIR, `claude-wrapped-${year}.json`);
+  fs.writeFileSync(jsonPath, JSON.stringify(data, null, 2));
+  const tpl = fs.readFileSync(path.join(SKILL, 'assets', 'template.html'), 'utf8');
+  const b64 = f => fs.readFileSync(path.join(SKILL, 'assets', f)).toString('base64');
+  const html = tpl
+    .replace('/*__WRAPPED_DATA__*/null', () => JSON.stringify(data).replace(/</g, '\\u003c'))
+    .replaceAll('__AIS_LOGO_DARK__', 'data:image/png;base64,' + b64('ais-logo-on-dark.png'))
+    .replaceAll('__AIS_LOGO_LIGHT__', 'data:image/png;base64,' + b64('ais-logo-on-light.png'))
+    .replace('__ARCHIVO_LATIN__', () => 'data:font/woff2;base64,' + b64('fonts/archivo-latin.woff2'))
+    .replace('__ARCHIVO_LATIN_EXT__', () => 'data:font/woff2;base64,' + b64('fonts/archivo-latin-ext.woff2'));
+  const htmlPath = path.join(OUT_DIR, `claude-wrapped-${year}.html`);
+  fs.writeFileSync(htmlPath, html);
+  const t = data.totals;
+  log('');
+  log(`Done. ${t.prompts.toLocaleString()} prompts, ${t.activeHours.toLocaleString()} hours, ${t.activeDays} active days, top model ${data.models[0]?.name || 'n/a'}, personality ${data.personality.name}.`);
+  if (data.chat) log(`Claude app: ${data.chat.conversations.toLocaleString()} chats, ${data.chat.messages.toLocaleString()} messages, ${data.chat.artifacts} artifacts.`);
+  if (data.coverage.partial) log(`Note: your Claude Code history starts ${data.coverage.codeFirstDay}. Claude Code deletes transcripts after 30 days unless cleanupPeriodDays is raised.`);
+  console.log(htmlPath);
+  if (OPEN) {
+    try {
+      if (process.platform === 'win32') spawn('cmd', ['/c', 'start', '', htmlPath], { detached: true, stdio: 'ignore' }).unref();
+      else if (process.platform === 'darwin') spawn('open', [htmlPath], { detached: true, stdio: 'ignore' }).unref();
+      else spawn('xdg-open', [htmlPath], { detached: true, stdio: 'ignore' }).unref();
+    } catch {}
+  }
+}
+if (FROM) {
+  let data; try { data = JSON.parse(fs.readFileSync(path.resolve(FROM), 'utf8')); } catch (e) { log(`Couldn't read ${FROM}: ${e.message}`); process.exit(2); }
+  if (!COPY) delete data.copy; // --from alone goes back to the default texts
+  render(data);
+  process.exit(0);
+}
 
 // ---------- find transcripts ----------
 const projectsDir = path.join(CLAUDE_DIR, 'projects');
@@ -371,30 +420,11 @@ const data = {
     ] },
 };
 
-// ---------- render ----------
-fs.mkdirSync(OUT_DIR, { recursive: true });
-const jsonPath = path.join(OUT_DIR, `claude-wrapped-${YEAR}.json`);
-fs.writeFileSync(jsonPath, JSON.stringify(data, null, 2));
-const tpl = fs.readFileSync(path.join(SKILL, 'assets', 'template.html'), 'utf8');
-const b64 = f => fs.readFileSync(path.join(SKILL, 'assets', f)).toString('base64');
-const html = tpl
-  .replace('/*__WRAPPED_DATA__*/null', JSON.stringify(data).replace(/</g, '\\u003c'))
-  .replaceAll('__AIS_LOGO_DARK__', 'data:image/png;base64,' + b64('ais-logo-on-dark.png'))
-  .replaceAll('__AIS_LOGO_LIGHT__', 'data:image/png;base64,' + b64('ais-logo-on-light.png'));
-const htmlPath = path.join(OUT_DIR, `claude-wrapped-${YEAR}.html`);
-fs.writeFileSync(htmlPath, html);
-
-const t = data.totals;
-log('');
-log(`Done. ${t.prompts.toLocaleString()} prompts, ${t.activeHours.toLocaleString()} hours, ${t.activeDays} active days, top model ${models[0]?.name || 'n/a'}, personality ${persona.name}.`);
-if (chat) log(`Claude app: ${chat.conversations.toLocaleString()} chats, ${chat.messages.toLocaleString()} messages, ${chat.artifacts} artifacts.`);
-if (data.coverage.partial) log(`Note: your Claude Code history starts ${codeFirstDay}. Claude Code deletes transcripts after 30 days unless cleanupPeriodDays is raised.`);
-console.log(htmlPath);
-
-if (OPEN) {
-  try {
-    if (process.platform === 'win32') spawn('cmd', ['/c', 'start', '', htmlPath], { detached: true, stdio: 'ignore' }).unref();
-    else if (process.platform === 'darwin') spawn('open', [htmlPath], { detached: true, stdio: 'ignore' }).unref();
-    else spawn('xdg-open', [htmlPath], { detached: true, stdio: 'ignore' }).unref();
-  } catch {}
-}
+// Same fields, same rules for everyone: this is the part two people can hold side by side.
+data.compare = {
+  version: 1, year: YEAR, hours: data.totals.activeHours, prompts: data.totals.prompts, activeDays: data.totals.activeDays,
+  longestStreak: data.totals.longestStreak, topPct: topPct ?? null, valueUsd: Math.round(usd), sources: [totalFiles ? 'claude-code' : null, chat ? 'claude-app' : null].filter(Boolean),
+  topModel: models[0]?.name || null, topGenre: (data.useCases.find(u => u.name !== 'Everything else') || {}).name || null,
+  personality: persona.key, code, clock: clockLabel,
+};
+render(data);
