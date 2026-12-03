@@ -49,7 +49,7 @@ body{display:grid;place-items:center}
 @media (max-width:900px){.nav{display:none}}
 /* slides */
 .slide{position:absolute;inset:0;z-index:1;padding:21cqw 7cqw 12cqw;display:flex;flex-direction:column;overflow:clip;opacity:0;pointer-events:none;transform:translateY(var(--off,5cqh));transition:opacity .6s cubic-bezier(.5,0,.75,0),transform .7s cubic-bezier(.5,0,.75,0)}
-.slide.active{opacity:1;pointer-events:auto;transform:none;transition:opacity 1.1s cubic-bezier(.16,1,.3,1) .25s,transform 1.3s cubic-bezier(.16,1,.3,1) .25s}
+.slide.active{opacity:1;pointer-events:auto;transform:none;transition:opacity 1.1s cubic-bezier(.16,1,.3,1) .25s,transform 1.6s cubic-bezier(.22,1,.36,1) .25s}
 /* a tap leaves a faint ring in the slide's accent, nothing more */
 .ripple{position:absolute;z-index:40;width:26cqw;height:26cqw;margin:-13cqw 0 0 -13cqw;border-radius:50%;pointer-events:none;border:1px solid color-mix(in srgb,var(--ac) 62%,transparent);background:radial-gradient(closest-side,transparent 62%,color-mix(in srgb,var(--ac) 12%,transparent));animation:rippleGrow 1.3s cubic-bezier(.16,1,.3,1) forwards,rippleFade 1.3s cubic-bezier(.35,0,.75,1) forwards}
 .ripple::after{content:"";position:absolute;inset:28%;border-radius:50%;border:1px solid color-mix(in srgb,var(--ac) 30%,transparent);animation:rippleGrow 1.3s cubic-bezier(.16,1,.3,1) .16s both,rippleFade 1.3s cubic-bezier(.35,0,.75,1) .16s both}
@@ -67,7 +67,9 @@ body{display:grid;place-items:center}
 .active .pop{animation:pop calc(.9s * var(--pace)) cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--d,0s) * var(--pace))}
 .active .slideL{animation:slideL calc(1s * var(--pace)) cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--d,0s) * var(--pace))}
 .active .blurin{animation:blurin calc(1.2s * var(--pace)) cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--d,0s) * var(--pace))}
-@keyframes rise{from{opacity:0;transform:translateY(5cqw);filter:blur(1cqw)}to{opacity:1;transform:none;filter:none}}
+@keyframes rise{from{opacity:0;transform:translateY(calc(7cqw * var(--dir,1)));filter:blur(1cqw)}to{opacity:1;transform:none;filter:none}}
+/* the slide on its way out keeps everything it showed, so the lift carries the content with it */
+.slide.leaving :is(.a,.pop,.slideL,.blurin,.cal i,.books i){opacity:1;transform:none;filter:none}
 @keyframes pop{from{opacity:0;transform:scale(.6);filter:blur(2cqw)}to{opacity:1;transform:none;filter:none}}
 @keyframes slideL{from{opacity:0;transform:translateX(-14cqw)}to{opacity:1;transform:none}}
 @keyframes blurin{from{opacity:0;transform:scale(1.25);filter:blur(5cqw)}to{opacity:1;transform:none;filter:none}}
@@ -303,7 +305,7 @@ const Glow = (() => {
   }
   const cv = document.getElementById('glow'), g = cv.getContext('2d'), W = cv.width, H = cv.height, img = g.createImageData(W, H);
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let cur = null, prev = null, mix = 1, t = 0, last = 0, frozen = false, since = 0, kS = 0;
+  let cur = null, prev = null, mix = 1, t = 0, last = 0, frozen = false, since = 0, prevAt = 0, kS = 0;
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(.1, (now - (last || now)) / 1000); last = now;
@@ -315,13 +317,14 @@ const Glow = (() => {
     else k = .14 * (.5 - .5 * Math.cos(t / 4.2 * 6.2832)); // no music: a slow breath
     if (RM) k = 0;
     kS += (k - kS) * Math.min(1, dt * 4); k = kS; // eased, so a kick swells in instead of snapping
-    const live = c => c && c.build ? { ...c, src: c.src.map(s => ({ ...s, reach: (s.reach || .6) * (.45 + .75 * Math.min(1, since / c.build)) })) } : c;
-    paint(img, W, H, live(cur), live(prev), mix, t, Math.min(.6, k), lvl);
+    // the outgoing glow keeps the build it had reached; only the incoming one grows
+    const live = (c, at) => c && c.build ? { ...c, src: c.src.map(s => ({ ...s, reach: (s.reach || .6) * (.45 + .75 * Math.min(1, at / c.build)) })) } : c;
+    paint(img, W, H, live(cur, since), live(prev, prevAt), mix, t, Math.min(.6, k), lvl);
     g.putImageData(img, 0, 0);
   }
   requestAnimationFrame(frame);
   return {
-    set(c) { prev = cur; cur = c; mix = prev ? 0 : 1; since = 0; },
+    set(c) { prevAt = since; prev = cur; cur = c; mix = prev ? 0 : 1; since = 0; },
     freeze(f) { frozen = f; },
     // a still frame at any size, for the share card
     still(c, w, h, tt = 7, k = .4, lv = .2) { const cvs = document.createElement('canvas'); cvs.width = w; cvs.height = h; const x = cvs.getContext('2d'), im = x.createImageData(w, h); paint(im, w, h, c, null, 1, tt, k, lv); x.putImageData(im, 0, 0); return cvs; },
@@ -992,8 +995,10 @@ const Player = (() => {
     const from = idx; idx = Math.max(0, Math.min(S.length - 1, i));
     const s = S[idx], el = slides[idx], up = idx >= from;
     // the old slide lifts away the way the finger went, the new one rises in from the other side
-    slides.forEach((x, j) => { if (j !== idx && x.classList.contains('active')) { x.style.setProperty('--off', up ? '-5cqh' : '5cqh'); x.classList.remove('active'); } });
-    el.style.transition = 'none'; el.classList.remove('active'); el.style.setProperty('--off', up ? '5cqh' : '-5cqh'); void el.offsetWidth; el.style.transition = ''; el.classList.add('active');
+    stage.style.setProperty('--dir', up ? 1 : -1);
+    slides.forEach((x, j) => { if (j !== idx && x.classList.contains('active')) { x.style.setProperty('--off', up ? '-5cqh' : '5cqh'); x.classList.add('leaving'); x.classList.remove('active');
+      clearTimeout(x._leave); x._leave = setTimeout(() => x.classList.remove('leaving'), 900); } });
+    clearTimeout(el._leave); el.style.transition = 'none'; el.classList.remove('active', 'leaving'); el.style.setProperty('--off', up ? '5cqh' : '-5cqh'); void el.offsetWidth; el.style.transition = ''; el.classList.add('active');
     $('#swipeHint').hidden = !(started && idx === 1 && !swiped);
     stage.style.setProperty('--ac', s.ac);
     const bl = $('#brandline'); bl.innerHTML = `<b>${esc(s.label || 'Claude Wrapped')}</b> &#8226; ${IS_SAMPLE ? 'Sample data' : YEAR}`; if (bl.scrollWidth > bl.clientWidth + 1) bl.innerHTML = IS_SAMPLE ? '<b>Sample data</b>' : `<b>${esc(s.label || 'Claude Wrapped')}</b>`;

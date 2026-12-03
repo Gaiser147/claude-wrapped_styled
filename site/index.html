@@ -108,7 +108,7 @@ footer{position:relative;z-index:30;padding:clamp(18px,3vh,34px) var(--pad) calc
 @keyframes frameIn{0%{opacity:0;transform:scale(1.14);filter:blur(22px)}30%{opacity:1;transform:none;filter:none}80%{opacity:1;transform:none;filter:none}100%{opacity:0;transform:translateY(-18px);filter:blur(8px)}}
 html.intro .home,html.intro footer,html.intro .chrome{opacity:0}
 .land .home>*,.land footer,.land .chrome{animation:rise 1.4s var(--ease) both}
-.land .home>:nth-child(1){animation-delay:.1s;animation-name:blurin;animation-duration:1.8s}.land .home>:nth-child(2){animation-delay:.7s}
+.land .home>:nth-child(1){animation-delay:.32s;animation-name:blurin;animation-duration:1.8s}.land .home>:nth-child(2){animation-delay:.7s}
 .land .home>:nth-child(3){animation-delay:1.05s}.land .home>:nth-child(4){animation-delay:1.35s}.land .home>:nth-child(5){animation-delay:1.6s}
 .land .home>:nth-child(6){animation-delay:1.85s}.land .home>:nth-child(7){animation-delay:2.05s}.land .chrome{animation-delay:1.2s}.land footer{animation-delay:2.3s}
 @keyframes rise{from{opacity:0;transform:translateY(22px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
@@ -142,7 +142,7 @@ html.intro .home,html.intro footer,html.intro .chrome{opacity:0}
 @keyframes rippleRM{from{opacity:.7;transform:scale(.5)}to{opacity:0;transform:scale(.5)}}
 @media (prefers-reduced-motion:reduce){
   .grain{animation:none}
-  .land .home>*,.land footer,.land .chrome{animation:none}
+  .land .home>*,.land .home>:nth-child(n),.land footer,.land .chrome{animation:none}
   .hint svg{animation:none}
   .ripple{animation:rippleRM .7s ease-out forwards}.ripple::after{display:none}
   .btn,.round{transition:none}
@@ -259,9 +259,13 @@ const Glow = (() => {
   }
   const cv = $('#glow'), g = cv.getContext('2d');
   let W = 96, H = 96, A = 1, img;
-  function size() { const r = innerHeight / Math.max(1, innerWidth); A = r; W = r > 1 ? 72 : 128; H = Math.max(48, Math.min(200, Math.round(W * r))); cv.width = W; cv.height = H; img = g.createImageData(W, H); }
+  // on a resize (full screen, rotation) the last frame is carried over, so the glow never blinks out
+  function size() { const r = innerHeight / Math.max(1, innerWidth), nW = r > 1 ? 72 : 128, nH = Math.max(48, Math.min(200, Math.round(nW * r))); A = r;
+    if (nW === W && nH === H) return;
+    let keep = null; if (W) { keep = document.createElement('canvas'); keep.width = W; keep.height = H; keep.getContext('2d').drawImage(cv, 0, 0); }
+    W = nW; H = nH; cv.width = W; cv.height = H; img = g.createImageData(W, H); if (keep) g.drawImage(keep, 0, 0, W, H); }
   size(); addEventListener('resize', size);
-  let cur = null, prev = null, mix = 1, t = 0, last = 0, since = 0, kick = 0, kS = 0;
+  let cur = null, prev = null, mix = 1, t = 0, last = 0, since = 0, prevAt = 0, kick = 0, kS = 0;
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(.1, (now - (last || now)) / 1000); last = now;
@@ -269,12 +273,13 @@ const Glow = (() => {
     t += dt * (RM ? .15 : 1); since += dt; mix = Math.min(1, mix + dt / 1.5);
     // a slow breath, plus any swell an action added; eased so nothing snaps
     let k = RM ? 0 : .14 * (.5 - .5 * Math.cos(t / 4.2 * 6.2832)) + kick; kick *= Math.pow(.22, dt); kS += (k - kS) * Math.min(1, dt * 3.5); k = kS;
-    const live = c => {
+    // the outgoing glow keeps the build it had reached; only the incoming one grows
+    const live = (c, at) => {
       if (!c) return c; let src = typeof c.src === 'function' ? c.src() : c.src;
-      if (c.build) src = src.map(s => ({ ...s, reach: (s.reach || .6) * (.45 + .75 * Math.min(1, since / c.build)) }));
+      if (c.build) src = src.map(s => ({ ...s, reach: (s.reach || .6) * (.45 + .75 * Math.min(1, at / c.build)) }));
       return { ramp: c.ramp, src };
     };
-    const a = live(cur), b = live(prev), la = lut(a.ramp), lb = b ? lut(b.ramp) : null, d = img.data;
+    const a = live(cur, since), b = live(prev, prevAt), la = lut(a.ramp), lb = b ? lut(b.ramp) : null, d = img.data;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const u = x / (W - 1), v = y / (H - 1), o = (y * W + x) * 4;
       const ia = Math.round(heat(a.src, u, v, t, Math.min(1.2, k), A) * 255) * 4;
@@ -285,7 +290,7 @@ const Glow = (() => {
     g.putImageData(img, 0, 0);
   }
   requestAnimationFrame(frame);
-  return { set(c) { prev = cur; cur = c; mix = prev ? 0 : 1; since = 0; }, pulse(v) { kick = Math.min(.5, kick + v); } };
+  return { set(c) { prevAt = since; prev = cur; cur = c; mix = prev ? 0 : 1; since = 0; }, pulse(v) { kick = Math.min(.5, kick + v); } };
 })();
 
 /* ---------- pointer: the ripple leans toward you and pulses when you move ---------- */
@@ -324,14 +329,17 @@ const SEG = 2.3;
 let introTimer = null, landed = false;
 function land() {
   if (landed) return; landed = true; clearTimeout(introTimer);
-  frames.forEach(f => f.classList.remove('on'));
+  // the frame on screen finishes its own exit instead of vanishing
+  frames.forEach(f => { if (!f.classList.contains('on')) return; const cs = getComputedStyle(f);
+    f.animate([{ opacity: cs.opacity, transform: cs.transform, filter: cs.filter }, { opacity: 0, transform: 'translateY(-18px)', filter: 'blur(8px)' }], { duration: 520, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
+    f.classList.remove('on'); });
   document.documentElement.classList.remove('intro'); stage.classList.add('land');
   stage.style.setProperty('--ac', 'var(--lime)'); Glow.set(HOME);
   $('#segs').style.opacity = 0; $('#skip').hidden = true; $('#hint').hidden = true;
   setTimeout(() => stage.classList.remove('land'), 4200);
 }
 function intro() {
-  if (RM || !document.documentElement.classList.contains('intro')) { $('#segs').style.opacity = 0; Glow.set(HOME); return; }
+  if (RM || !document.documentElement.classList.contains('intro')) { landed = true; $('#segs').style.opacity = 0; Glow.set(HOME); return; }
   $('#skip').hidden = false; $('#hint').hidden = false;
   if (!matchMedia('(pointer: coarse)').matches) { $('#hintLabel').textContent = 'Scroll to skip'; $('#hint svg').innerHTML = '<path d="M6 9l6 6 6-6"/>'; }
   const bars = [...document.querySelectorAll('.segs b')];
@@ -351,7 +359,7 @@ function intro() {
 let introDown = null;
 $('#skip').addEventListener('pointerdown', e => { introDown = { x: e.clientX, y: e.clientY }; });
 $('#skip').addEventListener('pointerup', e => { if (!introDown) return; const dx = e.clientX - introDown.x, dy = e.clientY - introDown.y; introDown = null;
-  if (dy < -40 && Math.abs(dy) > Math.abs(dx) * 1.2) { goFull(); land(); } });
+  if (dy < -40 && Math.abs(dy) > Math.abs(dx) * 1.2) land(); });
 addEventListener('wheel', e => { if (!landed && e.deltaY > 20) land(); }, { passive: true });
 addEventListener('keydown', e => { if (!landed && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape' || e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown')) { e.preventDefault(); land(); } });
 
@@ -366,7 +374,28 @@ if (canFull) btnFull.hidden = false;
 const syncFull = () => { const on = isFull(); btnFull.setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen');
   $('#icoFull').innerHTML = on ? '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>' : '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'; };
 document.addEventListener('fullscreenchange', syncFull); document.addEventListener('webkitfullscreenchange', syncFull);
-btnFull.addEventListener('click', () => isFull() ? exitFull() : goFull());
+// Full screen by default. Browsers only allow it in answer to a gesture, so the first tap, click or key
+// of the visit takes the page full screen. The button turns that off, and the choice is remembered.
+const FS_OFF = 'claude-wrapped-fullscreen-off';
+const store = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+let autoFull = canFull && (() => { try { return localStorage.getItem(FS_OFF) !== '1'; } catch { return true; } })();
+const tryAuto = e => {
+  if (!autoFull || isFull()) return;
+  if (e.type === 'keydown' && (e.key === 'Escape' || e.key === 'Tab' || e.metaKey || e.ctrlKey || e.altKey)) return;
+  if (e.target.closest && e.target.closest('#btnFull')) return; // the button decides for itself
+  // a mouse press counts as a gesture on pointerdown, a finger only on pointerup
+  if (e.type === 'pointerdown' && e.pointerType !== 'mouse') return;
+  if (e.type === 'pointerup' && e.pointerType === 'mouse') return;
+  goFull();
+};
+['pointerdown', 'pointerup', 'keydown'].forEach(t => addEventListener(t, tryAuto, true));
+// leaving full screen any other way (Esc, the browser's own control) stops the automatic switch for this visit
+const offWhenLeft = () => { if (!isFull()) autoFull = false; };
+document.addEventListener('fullscreenchange', offWhenLeft); document.addEventListener('webkitfullscreenchange', offWhenLeft);
+btnFull.addEventListener('click', () => {
+  if (isFull()) { autoFull = false; store(FS_OFF, '1'); exitFull(); }
+  else { store(FS_OFF, null); goFull(); }
+});
 
 /* ---------- Claude Code or the Claude app ---------- */
 function platform(app) {
@@ -403,7 +432,7 @@ $('#btnCopy').addEventListener('click', copy);
 let pv = null;
 function openPreview() {
   if (pv) return;
-  goFull();
+  if (autoFull) goFull();
   pv = document.createElement('div'); pv.className = 'preview';
   pv.innerHTML = '<iframe src="demo.html?demo=1&start=1&embed=1" title="Claude Wrapped preview with sample data" allow="autoplay; fullscreen; clipboard-write; web-share"></iframe>';
   document.body.appendChild(pv); requestAnimationFrame(() => pv.classList.add('on'));
