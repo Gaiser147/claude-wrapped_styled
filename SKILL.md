@@ -45,7 +45,7 @@ The code is fixed and does the counting. Your job is to get their data in, then 
 
    The script checks every line (keys, length, privacy on what reaches the share video) and lists what it dropped. Shorten those and run it again. It takes a second. Without `--no-open` it opens the page in their browser. In the Claude app, hand them the `.html` file instead.
 
-5. Give them a short teaser without spoiling the reveals: their hours, top model or top genre, and that a personality is waiting at the end. Then give the page path and tell them to turn the sound on and tap through.
+5. Give them a short teaser without spoiling the reveals: their hours, top model or top genre, and that a personality is waiting at the end. Then give the page path and tell them to turn the sound on and swipe up (or scroll) through it.
 
 6. If `coverage.partial` is true, tell them in one line: Claude Code deletes sessions older than 30 days by default, so the Claude Code part starts on `coverage.codeFirstDay`. Adding `"cleanupPeriodDays": 400` to `~/.claude/settings.json` keeps a full year for next time. Don't change their settings unless they ask. A chat export fills in the rest of the year, because claude.ai keeps chat history.
 
@@ -59,7 +59,7 @@ Cover, intro, first prompt of the year (typed out), days active as twelve little
 
 Slides without data are skipped. A chat-only Wrapped has no model, skills, tools, languages, value, or top-percent slides, because the export doesn't carry that data.
 
-Controls: tap the right side to go forward, the left side to go back, press and hold to pause. Arrow keys, space, `p` (pause), and `m` (mute) work on desktop. `?mute=1` on the URL starts muted. `?demo=1` shows sample data.
+Controls: swipe up or scroll down to go forward, swipe down or scroll up to go back, press and hold to pause. A tap only leaves a ripple. Arrow keys, space, `p` (pause), and `m` (mute) work on desktop. `?mute=1` on the URL starts muted. `?demo=1` shows sample data.
 
 ## Privacy
 
