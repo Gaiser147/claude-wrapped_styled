@@ -48,8 +48,8 @@ body{display:grid;place-items:center}
 .nav:hover{background:rgba(255,255,255,.16)}
 @media (max-width:900px){.nav{display:none}}
 /* slides */
-.slide{position:absolute;inset:0;z-index:1;padding:21cqw 7cqw 12cqw;display:flex;flex-direction:column;overflow:clip;opacity:0;pointer-events:none;transform:translateY(var(--off,5cqh));transition:opacity .6s cubic-bezier(.5,0,.75,0),transform .7s cubic-bezier(.5,0,.75,0)}
-.slide.active{opacity:1;pointer-events:auto;transform:none;transition:opacity 1.1s cubic-bezier(.16,1,.3,1) .25s,transform 1.6s cubic-bezier(.22,1,.36,1) .25s}
+.slide{position:absolute;inset:0;z-index:1;padding:21cqw 7cqw 12cqw;display:flex;flex-direction:column;overflow:clip;opacity:0;pointer-events:none;transform:translateY(var(--off,5cqh));transition:opacity .42s cubic-bezier(.2,0,.4,1),transform .7s cubic-bezier(.5,0,.75,0)}
+.slide.active{opacity:1;pointer-events:auto;transform:none;transition:opacity 1.1s cubic-bezier(.16,1,.3,1) .32s,transform 1.6s cubic-bezier(.22,1,.36,1) .32s}
 /* a tap leaves a faint ring in the slide's accent, nothing more */
 .ripple{position:absolute;z-index:40;width:26cqw;height:26cqw;margin:-13cqw 0 0 -13cqw;border-radius:50%;pointer-events:none;border:1px solid color-mix(in srgb,var(--ac) 62%,transparent);background:radial-gradient(closest-side,transparent 62%,color-mix(in srgb,var(--ac) 12%,transparent));animation:rippleGrow 1.3s cubic-bezier(.16,1,.3,1) forwards,rippleFade 1.3s cubic-bezier(.35,0,.75,1) forwards}
 .ripple::after{content:"";position:absolute;inset:28%;border-radius:50%;border:1px solid color-mix(in srgb,var(--ac) 30%,transparent);animation:rippleGrow 1.3s cubic-bezier(.16,1,.3,1) .16s both,rippleFade 1.3s cubic-bezier(.35,0,.75,1) .16s both}
@@ -176,7 +176,7 @@ body{display:grid;place-items:center}
 .paused .paused-ind{display:grid}
 .paused-ind span{background:rgba(20,20,20,.7);color:#fff;font-weight:800;font-size:3cqw;line-height:1;padding:3cqw 5cqw;border-radius:99cqw;letter-spacing:.12em;backdrop-filter:blur(10px)}
 .start,.opt,.ib,.chrome button,.swatches button{text-shadow:none}
-@media (prefers-reduced-motion:reduce){.active .a,.active .pop,.active .slideL,.active .blurin,.active .receipt{animation-duration:.01s}.slide,.slide.active{transform:none}.ripple{animation:rippleRM .7s ease-out forwards}.ripple::after{display:none}.swipehint svg{animation:none}}
+@media (prefers-reduced-motion:reduce){.active .a,.active .pop,.active .slideL,.active .blurin,.active .receipt{animation-duration:.01s}.slide,.slide.active{transform:none}.slide{transition:opacity .3s ease-out}.ripple{animation:rippleRM .7s ease-out forwards}.ripple::after{display:none}.swipehint svg{animation:none}}
 @keyframes rippleRM{from{opacity:.7;transform:scale(.5)}to{opacity:0;transform:scale(.5)}}
 </style>
 </head>
