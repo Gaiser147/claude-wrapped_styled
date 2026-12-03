@@ -210,5 +210,8 @@ export function scanChatExport(input, year) {
   const dayKeys = Object.keys(A.days).sort();
   chat.firstDay = dayKeys[0] || null; chat.lastDay = dayKeys.at(-1) || null;
   if (Array.isArray(projects)) chat.projects = projects.filter(p => !p?.created_at || new Date(p.created_at).getFullYear() === year).length;
+  else chat.projects = null; // only the export lists projects
+  // The chat tools show no artifacts, files or searches: unknown, not zero.
+  if (chat.estimatedChats && chat.estimatedChats >= chat.conversations) chat.artifacts = chat.attachments = chat.webSearches = null;
   return { agg: A, minuteMap, chat, seen };
 }

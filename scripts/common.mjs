@@ -2,25 +2,41 @@
 
 export const GAP_CAP_MS = 10 * 60 * 1000; // idle gaps longer than this do not count as active time
 
-// Use-case "genres", scored from the first prompts of each session or chat.
+// Use-case "genres", scored from the first prompts of each session or chat (or a chat's title and summary).
+// English words match whole; German stems match as word starts ("automatisier" finds "automatisieren"),
+// and long, unmistakable stems also inside compounds ("Länderpreise", "Kostenrechnung").
+const genre = (en, de = [], inner = []) => new RegExp(
+  `(?<![\\p{L}\\p{N}])(?:${en.join('|')})(?![\\p{L}\\p{N}])` + (de.length ? `|(?<![\\p{L}\\p{N}])(?:${de.join('|')})` : '') + (inner.length ? `|(?:${inner.join('|')})` : ''), 'giu');
 export const CATEGORIES = [
-  ['Building apps & sites', /\b(build|app|website|site|landing page|component|frontend|front-end|react|next\.?js|ui|page|feature|implement|dashboard|game|prototype|mvp|extension)\b/g],
-  ['Fixing bugs', /\b(bug|bugs|error|errors|fix|fixing|broken|crash|crashing|failing|fails|doesn'?t work|not working|issue|traceback|exception|stack trace|debug)\b/g],
-  ['Automation & agents', /\b(automate|automation|workflow|n8n|zapier|make\.com|agent|agents|cron|schedule|scheduled|webhook|integration|mcp|pipeline|bot|scrape|scraper)\b/g],
-  ['Writing & content', /\b(write|writing|rewrite|script|post|linkedin|email|copy|blog|article|caption|newsletter|youtube|outline|tweet|thread|hook|title|description|proposal)\b/g],
-  ['Data & analysis', /\b(data|analy[sz]e|analysis|csv|spreadsheet|sheet|excel|chart|report|metrics|sql|database|numbers|stats|dashboard|forecast)\b/g],
-  ['Research & learning', /\b(research|explain|what is|how does|how do|learn|compare|summari[sz]e|understand|teach|why does|find out)\b/g],
-  ['Design & media', /\b(design|logo|thumbnail|image|images|video|animation|animate|color|font|style|brand|branding|figma|render|edit|photo|music)\b/g],
-  ['DevOps & setup', /\b(deploy|deployment|install|setup|set up|config|configure|server|docker|git|github|vercel|netlify|env|ssh|vps|aws|domain|dns|ci)\b/g],
-  ['Refactoring & cleanup', /\b(refactor|clean ?up|organi[sz]e|rename|simplify|restructure|reorgani[sz]e|migrate|migration|tidy)\b/g],
-  ['Testing & review', /\b(test|tests|testing|review|audit|verify|check|qa|lint|coverage)\b/g],
+  ['Building apps & sites', genre(['build', 'app', 'apps', 'website', 'site', 'landing page', 'component', 'frontend', 'front-end', 'react', 'next\\.?js', 'ui', 'page', 'feature', 'implement', 'dashboard', 'game', 'prototype', 'mvp', 'extension', 'plugin', 'html', 'css'],
+    ['bau', 'erstell', 'programmier', 'webseite', 'homepage', 'seite', 'anwendung', 'entwickl', 'implementier', 'funktion'], ['dashboard', 'webseite', 'programmier']),],
+  ['Fixing bugs', genre(['bug', 'bugs', 'error', 'errors', 'fix', 'fixing', 'broken', 'crash', 'crashing', 'failing', 'fails', "doesn'?t work", 'not working', 'issue', 'traceback', 'exception', 'stack trace', 'debug'],
+    ['fehler', 'funktioniert nicht', 'geht nicht', 'kaputt', 'absturz', 'stürzt', 'behebe', 'reparier', 'problem']),],
+  ['Automation & agents', genre(['automate', 'automation', 'workflow', 'n8n', 'zapier', 'make\\.com', 'agent', 'agents', 'cron', 'schedule', 'scheduled', 'webhook', 'integration', 'mcp', 'connector', 'pipeline', 'bot', 'scrape', 'scraper'],
+    ['automatisier', 'automatisch', 'agent', 'skript', 'zeitplan', 'connector', 'konnektor'], ['automatisier', 'trainer']),],
+  ['Writing & content', genre(['write', 'writing', 'rewrite', 'script', 'post', 'linkedin', 'email', 'e-mail', 'copy', 'blog', 'article', 'caption', 'newsletter', 'youtube', 'outline', 'tweet', 'thread', 'hook', 'title', 'description', 'proposal', 'letter', 'cover letter', 'essay', 'translate'],
+    ['schreib', 'formulier', 'text', 'brief', 'anschreiben', 'bewerbung', 'aufsatz', 'artikel', 'übersetz', 'zusammenfass', 'mail', 'nachricht', 'beitrag'], ['anschreiben', 'bewerbungs']),],
+  ['Data & analysis', genre(['data', 'analy[sz]e', 'analysis', 'csv', 'spreadsheet', 'sheet', 'excel', 'chart', 'report', 'metrics', 'sql', 'database', 'numbers', 'stats', 'forecast', 'calculate', 'calculation'],
+    ['daten', 'tabelle', 'auswert', 'analys', 'statistik', 'berechn', 'rechne', 'kalkul', 'diagramm', 'prognose', 'schätz', 'ranking'], ['rechnung', 'schätzung', 'ranking', 'statistik']),],
+  ['Research & learning', genre(['research', 'explain', 'what is', 'how does', 'how do', 'learn', 'compare', 'summari[sz]e', 'understand', 'teach', 'why does', 'find out', 'study', 'exam', 'lecture', 'homework', 'math', 'course', 'university'],
+    ['erklär', 'was ist', 'wie funktioniert', 'warum', 'lern', 'versteh', 'vergleich', 'unterschied', 'recherch', 'studi', 'uni(?![\\p{L}])', 'universität', 'klausur', 'prüfung', 'vorlesung', 'übung', 'tutorium', 'mathe', 'hausaufgab', 'semester', 'moodle'], ['studien', 'klausur', 'vorlesung', 'tutorium']),],
+  ['Design & media', genre(['design', 'logo', 'thumbnail', 'image', 'images', 'video', 'animation', 'animate', 'color', 'font', 'style', 'brand', 'branding', 'figma', 'render', 'photo', 'music', 'picture'],
+    ['gestalt', 'bild', 'foto', 'farbe', 'schrift', 'video', 'musik', 'grafik']),],
+  ['DevOps & setup', genre(['deploy', 'deployment', 'install', 'setup', 'set up', 'config', 'configure', 'server', 'docker', 'git', 'github', 'vercel', 'netlify', 'env', 'ssh', 'vps', 'aws', 'domain', 'dns', 'ci', 'raspberry', 'pi', 'linux'],
+    ['installier', 'einricht', 'konfigur', 'server', 'einstellung']),],
+  ['Refactoring & cleanup', genre(['refactor', 'clean ?up', 'organi[sz]e', 'rename', 'simplify', 'restructure', 'reorgani[sz]e', 'migrate', 'migration', 'tidy'],
+    ['aufräum', 'umbau', 'vereinfach', 'umbenenn', 'organisier', 'sortier']),],
+  ['Testing & review', genre(['test', 'tests', 'testing', 'review', 'audit', 'verify', 'check', 'qa', 'lint', 'coverage', 'feedback'],
+    ['prüf', 'teste', 'überprüf', 'kontroll', 'korrigier', 'bewert']),],
+  ['Everyday & advice', genre(['buy', 'buying', 'car', 'cars', 'trip', 'travel', 'recipe', 'cook', 'health', 'recommend', 'recommendation', 'price', 'prices', 'cost', 'money', 'gift', 'apartment', 'job', 'salary', 'insurance', 'plan', 'advice', 'should i', 'gaming', 'steam'],
+    ['kauf', 'autos?(?![\\p{L}])', 'e-auto', 'reise', 'urlaub', 'rezept', 'koch', 'gesund', 'empfehl', 'preis', 'kosten', 'geld', 'geschenk', 'wohnung', 'versicherung', 'gehalt', 'job', 'werkstudent', 'tipp', 'rat(?![\\p{L}])', 'ratschlag', 'soll ich', 'spiel', 'handy', 'vertrag'], ['preis', 'kosten', 'währung', 'versicherung', 'angebot']),],
 ];
 
 export function categorize(text) {
   if (!text) return 'Everything else';
   const t = text.toLowerCase();
   let cat = null, best = 0;
-  for (const [name, re] of CATEGORIES) { const m = t.match(re); if (m && m.length > best) { best = m.length; cat = name; } }
+  for (const [name, re] of CATEGORIES) { re.lastIndex = 0; const m = t.match(re); if (m && m.length > best) { best = m.length; cat = name; } }
   return cat || 'Everything else';
 }
 
@@ -62,15 +78,18 @@ export function scorePrompt(A, prompt) {
   const words = wordCount(prompt);
   A.promptWords += words;
   const low = prompt.toLowerCase();
-  if (/\b(please|pls|plz)\b/.test(low)) A.please++;
-  if (/\b(thank you|thanks|thx|ty|appreciate it)\b/.test(low)) A.thanks++;
-  if (/\b(sorry|my bad|apologies)\b/.test(low)) A.sorry++;
-  if (/\b(wtf|wth|ffs|fuck\w*|shit\w*|damn\w*|goddamn|ugh+|bruh)\b/.test(low)) A.swears++;
-  if (/\b(that'?s wrong|still (not|broken|doesn'?t|isn'?t)|not what i (asked|wanted)|doesn'?t work|try again|you broke|nope)\b/.test(low)) A.pushback++;
-  if (/\b(wow|amazing|incredible|perfect|beautiful|love it|nailed it|awesome|insane)\b/.test(low)) A.wow++;
+  // English and German, whole words only (umlauts count as letters)
+  const has = (...w) => new RegExp(`(?<![\\p{L}])(?:${w.join('|')})(?![\\p{L}])`, 'u').test(low);
+  if (has('please', 'pls', 'plz', 'bitte', 'bitteschön')) A.please++;
+  if (has('thank you', 'thanks', 'thx', 'ty', 'appreciate it', 'danke', 'dankeschön', 'vielen dank', 'merci')) A.thanks++;
+  if (has('sorry', 'my bad', 'apologies', 'entschuldigung', 'sry', 'mein fehler')) A.sorry++;
+  if (has('wtf', 'wth', 'ffs', 'fuck\\p{L}*', 'shit\\p{L}*', 'damn\\p{L}*', 'goddamn', 'ugh+', 'bruh', 'scheiße', 'scheisse', 'verdammt', 'mist', 'kacke')) A.swears++;
+  if (has("that'?s wrong", 'still (?:not|broken|doesn\'?t|isn\'?t)', 'not what i (?:asked|wanted)', "doesn'?t work", 'try again', 'you broke', 'nope',
+    'das ist falsch', 'stimmt nicht', 'funktioniert (?:immer )?noch nicht', 'geht (?:immer )?noch nicht', 'nochmal', 'falsch')) A.pushback++;
+  if (has('wow', 'amazing', 'incredible', 'perfect', 'beautiful', 'love it', 'nailed it', 'awesome', 'insane', 'krass', 'genial', 'perfekt', 'mega', 'wahnsinn', 'hammer')) A.wow++;
   if (prompt.includes('?')) A.questions++;
-  const letters = prompt.replace(/[^A-Za-z]/g, '');
-  if (letters.length >= 12 && letters.replace(/[^A-Z]/g, '').length / letters.length > 0.75) A.allCaps++;
+  const letters = prompt.replace(/[^\p{L}]/gu, '');
+  if (letters.length >= 12 && letters.replace(/[^\p{Lu}]/gu, '').length / letters.length > 0.75) A.allCaps++;
   return words;
 }
 

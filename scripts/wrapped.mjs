@@ -66,7 +66,7 @@ function render(data) {
   const t = data.totals;
   log('');
   log(`Done. ${t.prompts.toLocaleString()} prompts, ${t.activeHours.toLocaleString()} hours, ${t.activeDays} active days, top model ${data.models[0]?.name || 'n/a'}, personality ${data.personality.name}.`);
-  if (data.chat) log(`Claude app: ${data.chat.conversations.toLocaleString()} chats, ${data.chat.messages.toLocaleString()} messages, ${data.chat.artifacts} artifacts.`);
+  if (data.chat) log(`Claude app: ${data.chat.conversations.toLocaleString()} chats, ${data.chat.messages.toLocaleString()} messages${data.chat.artifacts != null ? `, ${data.chat.artifacts} artifacts` : ''}.`);
   if (data.coverage.partial) log(`Note: your Claude Code history starts ${data.coverage.codeFirstDay}. Claude Code deletes transcripts after 30 days unless cleanupPeriodDays is raised.`);
   console.log(htmlPath);
   if (OPEN) {
@@ -293,7 +293,10 @@ const projects = Object.values(projMap).sort((a, b) => b.minutes - a.minutes || 
 const caseMap = {};
 for (const s of sessionsMain) { const c = (caseMap[s.cat] ||= { name: s.cat, sessions: 0, prompts: 0 }); c.sessions++; c.prompts += s.prompts; }
 const caseTotal = sessionsMain.reduce((a, s) => a + s.prompts, 0) || 1;
-const useCases = Object.values(caseMap).sort((a, b) => b.prompts - a.prompts).map(c => ({ ...c, share: c.prompts / caseTotal }));
+// Shares of the genres are out of the prompts that could be sorted, so a big "Everything else" doesn't shrink them all.
+const sortedTotal = (caseTotal - (caseMap['Everything else']?.prompts || 0)) || 1;
+const useCases = Object.values(caseMap).sort((a, b) => b.prompts - a.prompts)
+  .map(c => ({ ...c, share: c.name === 'Everything else' ? c.prompts / caseTotal : c.prompts / sortedTotal }));
 const top = (o, n = 10) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).slice(0, n).map(([name, count]) => ({ name, count }));
 const toolTotal = Object.values(A.tools || {}).reduce((a, b) => a + b, 0);
 const langTotal = Object.values(A.langs || {}).reduce((a, b) => a + b, 0) || 1;
@@ -359,11 +362,15 @@ const ARCHETYPES = [
 ];
 const persona = ARCHETYPES.reduce((b, a) => (a.score > b.score ? a : b));
 const runnerUp = ARCHETYPES.filter(a => a !== persona).reduce((b, a) => (a.score > b.score ? a : b));
-const meanHour = A.hours.reduce((a, n, h) => a + n * h, 0) / hoursTotal;
+// Builder or Reader: from the tools when there are tool calls, otherwise (chats) from the genres.
+const MAKING = ['Building apps & sites', 'Fixing bugs', 'Automation & agents', 'DevOps & setup', 'Refactoring & cleanup', 'Design & media'];
+const makingShare = MAKING.reduce((a, n) => a + (caseMap[n]?.prompts || 0), 0) / sortedTotal;
+// Owl or Lark: the same peak hour the clock slide names, so the letter never contradicts it.
+const peakH = A.hours.indexOf(Math.max(...A.hours));
 const code = [
-  traits.build >= 0.3 ? 'B' : 'R',
+  (builds + reads ? traits.build >= 0.3 : makingShare >= 0.4) ? 'B' : 'R',
   (A.subagentsSpawned || 0) / sessionsN >= 0.5 ? 'D' : 'S',
-  traits.night > traits.early || meanHour >= 15 ? 'O' : 'L',
+  peakH >= 15 || peakH < 4 ? 'O' : 'L',
   medianSession >= 20 ? 'M' : 'Q',
 ].join('');
 const codeLegend = {
@@ -416,7 +423,8 @@ const data = {
   heat,
   biggestDay: biggest ? { date: biggest, prompts: A.days[biggest].prompts, hours: Math.round((wallByDay[biggest] || 0) / 6) / 10, claudeHours: Math.round(A.days[biggest].minutes / 6) / 10, sessions: A.days[biggest].sessions } : null,
   longestSession: longestSession ? { project: longestSession.project, minutes: longestSession.activeMin, date: dayKey(new Date(longestSession.start)), prompts: longestSession.prompts } : null,
-  receipts: {
+  // Chats known only from their summaries carry too little of the person's own words for the receipts.
+  receipts: !totalFiles && chat && chat.estimatedChats >= chat.conversations ? null : {
     absolutelyRight: A.absolutelyRight || 0, greatQuestion: A.greatQuestion || 0, please: A.please || 0, thanks: A.thanks || 0,
     sorry: A.sorry || 0, swears: A.swears || 0, pushback: A.pushback || 0, interrupts: A.interrupts || 0, allCaps: A.allCaps || 0,
     questions: A.questions || 0, wow: A.wow || 0,

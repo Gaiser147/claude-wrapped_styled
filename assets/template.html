@@ -84,7 +84,9 @@ body{display:grid;place-items:center}
 .body{font-weight:450;font-size:4.2cqw;line-height:1.32;text-wrap:pretty}
 .small{font-weight:450;font-size:3cqw;line-height:1.4;opacity:.88}
 .hi{color:var(--white)}
-.spacer{flex:1}
+/* spacers breathe, but never open a hole: a slide with little on it stays one centred group */
+.spacer{flex:1;max-height:11cqh}
+.slide .content{justify-content:center}
 .mt1{margin-top:2cqw}.mt2{margin-top:4cqw}.mt3{margin-top:7cqw}
 /* ruled lists, like a ranking */
 .rank{display:flex;flex-direction:column;border-top:1px solid currentColor}
@@ -164,7 +166,8 @@ body{display:grid;place-items:center}
 .start{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:3cqw;padding:4.4cqw 9cqw;border-radius:99cqw;background:var(--green);color:#111;font-weight:800;font-variation-settings:"wdth" 118;font-size:5.4cqw;position:relative;z-index:35;transition:transform .25s cubic-bezier(.16,1,.3,1)}
 .start:hover{transform:scale(1.04)}
 .start svg{width:4.6cqw;height:4.6cqw;fill:currentColor}
-.books{display:grid;grid-template-columns:repeat(18,1fr);align-items:end;gap:2cqw .8cqw;border-bottom:.6cqw solid currentColor;width:100%}
+/* books drop onto the shelf from inside its own box, so they never fall through the text above */
+.books{display:grid;grid-template-columns:repeat(18,1fr);align-items:end;gap:2cqw .8cqw;border-bottom:.6cqw solid currentColor;width:100%;min-height:32cqw;overflow:clip}
 .books i{width:100%;border-radius:.8cqw .8cqw .3cqw .3cqw;opacity:0;transform:translateY(-60cqw)}
 .active .books i{animation:drop calc(.7s * var(--pace)) cubic-bezier(.3,1.3,.5,1) both;animation-delay:calc(var(--d) * var(--pace))}
 @keyframes drop{to{opacity:1;transform:none}}
@@ -435,7 +438,7 @@ add({ id: 'hours', label: 'Hours', ac: AC.lav, dur: 8000, energy: 3, cue: 'impac
     <div class="h3 a" style="--d:1.6s">That's <b class="hi">${hours >= 48 ? fmt(Math.round(hours / 24)) + ' full days' : hours >= 8 ? plural(Math.round(hours / 8), 'full workday') : 'a solid start'}</b>.</div>
     ${T.claudeHours > hours * 1.15 ? `<div class="body a mt1" style="--d:2.2s">And because you ran sessions side by side, Claude itself logged <b class="hi">${fmt(T.claudeHours)} hours</b> of work for you.</div>` : ''}
     ${C['hours.note'] ? `<div class="body a mt1" style="--d:2.6s">${esc(C['hours.note'])}</div>` : ''}
-    ${CH?.estimatedChats ? `<div class="foot a" style="--d:2.9s">Chat time is estimated from how many prompts each chat had, a few minutes per back-and-forth.</div>` : ''}
+    ${CH?.estimatedChats ? `<div class="foot a" style="--d:2.3s">Chat time is estimated from how many prompts each chat had, a few minutes per back-and-forth.</div>` : ''}
   </div>` });
 
 // 7. Prompts and words
@@ -446,10 +449,12 @@ add({ id: 'hours', label: 'Hours', ac: AC.lav, dur: 8000, energy: 3, cue: 'impac
   add({ id: 'words', label: 'Prompts', ac: AC.coral, dur: 8500, energy: 3, glow: EDGES('ember', .12, .1), html: () => `
     <div class="content center">
       <div class="h1 a mt1" style="--d:.2s">You sent <span class="hi" data-count="${T.prompts}">0</span> prompts.</div>
-      <div class="h3 a mt2" style="--d:1.2s">Claude wrote back <b class="hi">${short(T.claudeWords)}</b> words.</div>
+      ${T.claudeWords ? `<div class="h3 a mt2" style="--d:1.2s">Claude wrote back <b class="hi">${short(T.claudeWords)}</b> words.</div>` : ''}
       <div class="spacer"></div>
       ${novels >= 1 ? `<div class="books">${Array.from({ length: nBooks }, (_, i) => `<i style="height:${16 + (i*37)%14}cqw;background:${bookColors[i % bookColors.length]};--d:${(1.8 + i*0.06).toFixed(2)}s"></i>`).join('')}</div>` : ''}
-      <div class="h3 a mt2" style="--d:2.4s">${novels >= 1 ? `That's about ${fmt(Math.round(novels))} novel${Math.round(novels) === 1 ? '' : 's'} worth of words.` : `That's ${fmt(T.claudeWords)} words, written just for you.`}</div>
+      <div class="h3 a mt2" style="--d:2.4s">${novels >= 1 ? `That's about ${fmt(Math.round(novels))} novel${Math.round(novels) === 1 ? '' : 's'} worth of words.`
+        : T.claudeWords >= 500 ? `That's about ${fmt(Math.round(T.claudeWords / 300))} pages of a book, written just for you.`
+        : `About ${fmt(Math.max(1, Math.round(T.prompts / Math.max(1, T.activeDays))))} on every day you showed up.`}</div>
     </div>` });
 }
 
@@ -595,9 +600,9 @@ if (D.biggestDay) {
     </div>` });
 }
 
-// 17. The receipts
-{
-  const r = D.receipts || {};
+// 17. The receipts (left out when the chats were only known from their summaries)
+if (D.receipts) {
+  const r = D.receipts;
   const all = [
     { v: r.absolutelyRight, l: 'Claude said "You\'re absolutely right"', q: r.absolutelyRight ? (r.absolutelyRight > 50 ? 'It meant it every time.' : 'Claude has been working on it.') : 'Zero. Claude grew up this year.', force: true },
     { v: r.please, l: 'You said please', q: r.please ? 'Claude noticed.' : 'Not once. Bold.', force: true },
@@ -826,7 +831,7 @@ const Card = (() => {
     if ((D.models || []).length) col('Top models', D.models.map(m => m.name), 80); else col('Top genres', genres, 80);
     const sk = (D.skills || []).length ? D.skills.map(s => '/' + s.name) : (D.slash || []).length ? D.slash.map(s => '/' + s.name) : (D.tools || []).map(t => t.name);
     if (sk.length) col((D.skills || []).length || (D.slash || []).length ? 'Top skills' : 'Top tools', sk, 560);
-    else if (CH) col('Claude app', [plural(CH.conversations, 'chat'), plural(CH.artifacts, 'artifact'), plural(CH.projects, 'project')], 560);
+    else if (CH) col('Claude app', [plural(CH.conversations, 'chat'), CH.artifacts ? plural(CH.artifacts, 'artifact') : plural(CH.messages, 'message'), CH.projects ? plural(CH.projects, 'project') : `${T.longestStreak || 0}-day streak`], 560);
     // stats, ruled like a ranking
     const stats = [[fmt(timeN), (timeU === 'hours' ? 'Hours' : 'Minutes') + ' with Claude'], [fmt(T.prompts), 'Prompts sent'], [fmt(T.activeDays), 'Days active'],
       D.value?.topPct != null ? [`Top ${D.value.topPct}%`, 'of Claude Code users'] : T.tokens ? [short(T.tokens), 'Tokens'] : [fmt(T.chats || T.sessions), CH ? 'Chats' : 'Sessions']];

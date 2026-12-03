@@ -73,7 +73,7 @@ Controls: swipe up or scroll down to go forward, swipe down or scroll up to go b
 - `scripts/wrapped.mjs`: walks the history, runs the scan on worker threads, merges the chats, computes the stats, writes the JSON and the page.
 - `scripts/scan-worker.mjs`: parses Claude Code transcripts (models, tools, skills, slash commands, MCP, languages, use cases, receipts, active time).
 - `scripts/chat-export.mjs`: reads Claude app chats (`chats.jsonl` from the chat tools, or a claude.ai export) into the same shape.
-- `scripts/common.mjs`: the scoring rules both readers share (genres, receipts, word counts).
+- `scripts/common.mjs`: the scoring rules both readers share (genres, receipts, word counts), in English and German.
 - `scripts/copy.mjs`: the copy keys, their limits, and the checks on `copy.json`.
 - `references/copy.md`: how to write the copy. `prompts/claude-code.md` and `prompts/claude-app.md`: the two entry points, with how to find the data in each.
 - `assets/template.html`: the story player, the live glow renderer, the music engine, the share card, and the share video. The data and the AIS logos are inlined into it, so the output is one self-contained HTML file.

@@ -75,4 +75,4 @@ If you are in Cowork, or anywhere else you can ask for access to a folder on the
 
 ## What a chat-only Wrapped shows
 
-Chats, messages, days active, the streak, the quiz, hours, the Claude app slide, genres, the clock, the biggest day, the receipts, the story slide, the personality and the share card. There are no model, skills, tools, languages, value or top-percent slides, because chats don't carry that data. The personality's trait bars are hidden too.
+Chats, messages, days active, the streak, the quiz, hours, the Claude app slide, genres, the clock, the biggest day, the story slide, the personality and the share card. There are no model, skills, tools, languages, value or top-percent slides, because chats don't carry that data. The receipts are left out when you only had summaries, because they count the person's own words, and so are artifacts, files and projects, which the chat tools don't show. The personality's trait bars are hidden too.
