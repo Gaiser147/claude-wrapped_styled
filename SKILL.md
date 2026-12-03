@@ -1,12 +1,12 @@
 ---
 name: claude-wrapped
-description: Use when someone says "claude wrapped", "/claude-wrapped", "my Claude Wrapped", "my year with Claude", "my year in Claude Code", or asks for a Spotify Wrapped style recap of how they used Claude. Reads the local Claude Code history on this computer (sessions, prompts, models, skills, tools, projects, hours), plus a claude.ai chat export if they give one, then builds a Wrapped-style story page with music, a guess-the-number quiz, a Claude personality, and a shareable 1080x1920 summary card, presented by AIS. Nothing is uploaded.
+description: Use when someone says "claude wrapped", "/claude-wrapped", "my Claude Wrapped", "my year with Claude", "my year in Claude Code", or asks for a Spotify Wrapped style recap of how they used Claude. Reads the local Claude Code history on this computer (sessions, prompts, models, skills, tools, projects, hours), plus a claude.ai chat export if they give one, then builds a Wrapped-style story page with music, a guess-the-number quiz, a Claude personality, a shareable 1080x1920 summary card, and a 20-second share video, presented by AIS. Nothing is uploaded.
 argument-hint: [path to claude.ai export zip] [--year 2026] [--name Alex]
 ---
 
 # Claude Wrapped
 
-One command turns a person's Claude history into a Spotify Wrapped style story: up to 23 full-screen slides with a soundtrack, then a share card they can save and post. Everything runs on their computer. No API key, no install, no upload.
+One command turns a person's Claude history into a Spotify Wrapped style story: up to 23 full-screen slides with a soundtrack, then a share card and a share video they can save and post. Everything runs on their computer. No API key, no install, no upload.
 
 It reads two sources:
 
@@ -46,7 +46,7 @@ It reads two sources:
 
 ## What's in the story
 
-Cover, first prompt of the year (typed out), days active as twelve little calendars with the longest streak, a guess-the-hours quiz, hours with Claude, prompts and words (as a shelf of novels), top model reveal, top projects, the Claude app (chats, messages, artifacts, projects, files, longest chat; only with an export), most-played skills, Claude's toolbox, use-case "genres", languages, the Claude clock (peak hour and a time-of-day label), the biggest day, the receipts (please, thank you, "You're absolutely right", Esc presses), the API-price value of the year, a top-percent estimate, the Claude personality (12 types plus a four-letter code), and the share card.
+Cover, first prompt of the year (typed out), days active as twelve little calendars with the longest streak, a guess-the-hours quiz, hours with Claude, prompts and words (as a shelf of novels), top model reveal, top projects, the Claude app (chats, messages, artifacts, projects, files, longest chat; only with an export), most-played skills, Claude's toolbox, use-case "genres", languages, the Claude clock (peak hour and a time-of-day label), the biggest day, the receipts (please, thank you, "You're absolutely right", Esc presses), the API-price value of the year, a top-percent estimate, the Claude personality (12 types plus a four-letter code), and the share card. The end screen has icon buttons: make a video, share the image, save the image, replay. The video is a 1080x1920 recap of about 20 seconds with the soundtrack, recorded in the browser in real time (MP4 where the browser can, otherwise WebM), sized to stay under about 16 MB.
 
 Slides without data are skipped. A chat-only Wrapped has no model, skills, tools, languages, value, or top-percent slides, because the export doesn't carry that data.
 
@@ -55,7 +55,7 @@ Controls: tap the right side to go forward, the left side to go back, press and 
 ## Privacy
 
 - The scan reads `~/.claude/projects/**.jsonl`, `~/.claude/history.jsonl`, and `~/.claude/stats-cache.json` (or `CLAUDE_CONFIG_DIR` if set), plus the export file they point it at. Nothing leaves the machine.
-- The page shows the first prompt of the year, project folder names, and the title of their longest chat. The share card never shows prompt text, project names, or chat titles, so it's safe to post.
+- The page shows the first prompt of the year, project folder names, and the title of their longest chat. The share card and the share video never show prompt text, project names, or chat titles, so they're safe to post.
 - Say so if they ask whether it's safe to share.
 
 ## Files
@@ -64,7 +64,7 @@ Controls: tap the right side to go forward, the left side to go back, press and 
 - `scripts/scan-worker.mjs`: parses Claude Code transcripts (models, tools, skills, slash commands, MCP, languages, use cases, receipts, active time).
 - `scripts/chat-export.mjs`: reads the claude.ai export (zip, folder, or `conversations.json`) into the same shape.
 - `scripts/common.mjs`: the scoring rules both readers share (genres, receipts, word counts).
-- `assets/template.html`: the story player, music engine, and share card. The data and the AIS logos are inlined into it, so the output is one self-contained HTML file.
+- `assets/template.html`: the story player, the live glow renderer, the music engine, the share card, and the share video. The data and the AIS logos are inlined into it, so the output is one self-contained HTML file.
 - `assets/ais-logo-on-*.png`: the AIS horizontal lockup for the "Presented by" footer. Never recolor it or add effects.
 
 ## Estimates

@@ -1,6 +1,8 @@
 # Claude Wrapped
 
-Your year with Claude, told like Spotify Wrapped. Type `/claude-wrapped` in Claude Code, and it turns the history already on your computer into a story: your hours, top model, most-played skills, your biggest day, the receipts, and your Claude personality, with its own music and a share card at the end.
+Your year with Claude, told like Spotify Wrapped. Type `/claude-wrapped` in Claude Code, and it turns the history already on your computer into a story: your hours, top model, most-played skills, your biggest day, the receipts, and your Claude personality, with its own music, a share card, and a share video at the end.
+
+The look follows Spotify Wrapped 2026: a dark, grainy stage with blurred heat-map glows and ripple rings that pulse with the soundtrack, and one bold, centered statement per slide.
 
 Presented by AIS. An unofficial fan project, not affiliated with Anthropic or Spotify.
 
@@ -8,7 +10,7 @@ Presented by AIS. An unofficial fan project, not affiliated with Anthropic or Sp
 
 ## What you'll get
 
-Up to 23 full-screen slides you tap through like a story, with a soundtrack that builds as the reveals get bigger. These screenshots use sample data from a made-up user, so yours will show your own numbers.
+Up to 23 full-screen slides you tap through like a story, with a soundtrack that builds as the reveals get bigger. The glows are drawn live and react to the music. These screenshots use sample data from a made-up user, so yours will show your own numbers.
 
 | | | | |
 |:---:|:---:|:---:|:---:|
@@ -19,11 +21,11 @@ Up to 23 full-screen slides you tap through like a story, with a soundtrack that
 
 Along the way it also covers your top projects, Claude's toolbox, your genres, languages, your Claude clock, your biggest day, what your year would have cost at API prices, and roughly where you rank.
 
-At the end you get a 1080x1920 share card in four colors. It leaves out your prompts and project names, so it's safe to post.
+At the end you get a 1080x1920 share card in four colors, and you can turn your Wrapped into a 20-second vertical video with the soundtrack (about 5 to 8 MB, recorded in your browser in real time, so keep the tab open while it records). Share either one through your phone's or computer's share sheet, or save it. Both leave out your prompts and project names, so they're safe to post.
 
 | | | | |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/card-1.jpg" width="180" alt="Share card, orange"> | <img src="docs/card-2.jpg" width="180" alt="Share card, purple"> | <img src="docs/card-3.jpg" width="180" alt="Share card, dark"> | <img src="docs/card-4.jpg" width="180" alt="Share card, pink"> |
+| <img src="docs/card-1.jpg" width="180" alt="Share card, lime"> | <img src="docs/card-2.jpg" width="180" alt="Share card, lavender"> | <img src="docs/card-3.jpg" width="180" alt="Share card, coral"> | <img src="docs/card-4.jpg" width="180" alt="Share card, cyan"> |
 
 ## Install
 
@@ -57,7 +59,7 @@ Start a new Claude Code chat and type:
 /claude-wrapped
 ```
 
-Claude scans your history, builds the page, and opens it in your browser. Turn the sound on and tap through. At the end, pick a color and save your card.
+Claude scans your history, builds the page, and opens it in your browser. Turn the sound on and tap through. At the end, pick a color, then share or save your card, or make a video.
 
 You can also run it without Claude:
 
@@ -83,7 +85,7 @@ The export format isn't published, so if your export reads as zero chats, the sc
 
 ## Privacy
 
-Everything runs on your computer and nothing is uploaded. The page shows your first prompt of the year, your project folder names, and your longest chat's title. The share card leaves all of those out, so it's safe to post.
+Everything runs on your computer and nothing is uploaded. The page shows your first prompt of the year, your project folder names, and your longest chat's title. The share card and the share video leave all of those out, so they're safe to post.
 
 ## Want a full year next time?
 
