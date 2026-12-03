@@ -4,11 +4,11 @@
 
 <p align="center">
   <a href="https://gaiser147.github.io/claude-wrapped_styled/"><img src="docs/readme/btn-get.png" alt="Get your Claude Wrapped" height="56"></a>&nbsp;&nbsp;
-  <a href="https://gaiser147.github.io/claude-wrapped_styled/"><img src="docs/readme/btn-preview.png" alt="Watch the preview" height="56"></a>
+  <a href="https://gaiser147.github.io/claude-wrapped_styled/demo.html?demo=1"><img src="docs/readme/btn-preview.png" alt="Watch the preview" height="56"></a>
 </p>
 
 <p align="center">
-  Type <code>/claude-wrapped</code> in Claude Code, or ask for your Claude Wrapped in the Claude app.<br>
+  Paste one prompt into Claude Code, or add the skill to the Claude app, and ask for your Claude Wrapped.<br>
   Your hours, your top model, the skills you played on repeat, your biggest day, the receipts and your Claude personality,<br>
   told as a story with its own soundtrack. Then a share card and a 20-second video to post.
 </p>
@@ -21,7 +21,7 @@
 <tr>
 <td width="34%" align="center" valign="top">
   <img src="docs/readme/story.gif" alt="The 20-second share video: cover, hours, top model, skills, personality and the share card" width="270">
-  <br><sub>The share video, made in your browser.</sub>
+  <br><sub>The share video, made in your browser. Sample data.</sub>
 </td>
 <td valign="top">
 

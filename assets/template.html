@@ -200,6 +200,7 @@ const raw = document.getElementById('wrapped-data').textContent.trim();
 let D; try { D = JSON.parse(raw); } catch { D = null; }
 const params = new URLSearchParams(location.search);
 if (!D || params.has('demo')) D = DEMO;
+const IS_SAMPLE = D === DEMO; // sample data says so on every slide
 const MUTED_START = params.has('mute');
 const LOGO_DARK = "__AIS_LOGO_DARK__", LOGO_LIGHT = "__AIS_LOGO_LIGHT__";
 
@@ -981,7 +982,7 @@ const Player = (() => {
     slides.forEach((x, j) => { if (j !== idx) x.classList.remove('active'); });
     el.classList.remove('active'); void el.offsetWidth; el.classList.add('active');
     stage.style.setProperty('--ac', s.ac);
-    const bl = $('#brandline'); bl.innerHTML = `<b>${esc(s.label || 'Claude Wrapped')}</b> &#8226; ${YEAR}`; if (bl.scrollWidth > bl.clientWidth + 1) bl.innerHTML = `<b>${esc(s.label || 'Claude Wrapped')}</b>`;
+    const bl = $('#brandline'); bl.innerHTML = `<b>${esc(s.label || 'Claude Wrapped')}</b> &#8226; ${IS_SAMPLE ? 'Sample data' : YEAR}`; if (bl.scrollWidth > bl.clientWidth + 1) bl.innerHTML = IS_SAMPLE ? '<b>Sample data</b>' : `<b>${esc(s.label || 'Claude Wrapped')}</b>`;
     $('#backdrop').style.background = `radial-gradient(circle at 30% 20%, ${s.bg || s.ac}, transparent 55%), radial-gradient(circle at 70% 85%, #49B83A, transparent 50%)`;
     Glow.set(s.glow);
     elapsed = 0; t0 = performance.now(); waitUntil = 0; progress(0);
