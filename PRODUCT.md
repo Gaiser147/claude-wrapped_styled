@@ -7,10 +7,10 @@
 web
 
 ## Users
-Claude Code users (and Claude app users with a chat export) who want a playful look back at their year with Claude. They run `/claude-wrapped` once, near the end of the year, open the generated page in a desktop or phone browser, swipe up through it with sound on, and then save or post the share card.
+Claude Code and Claude app users who want a playful look back at their year with Claude. They run `/claude-wrapped` once, near the end of the year, open the generated page in a desktop or phone browser, swipe up through it with sound on, and then save or post the share card.
 
 ## Product Purpose
-A Claude Code skill that reads the local Claude Code history (and optionally a claude.ai export) and turns it into a Spotify Wrapped style story: full-screen 9:16 slides with generated music, a guess-the-number quiz, a Claude personality, and a 1080x1920 share card. Success: the person taps through to the end and shares the card.
+A Claude Code skill that reads the local Claude Code history (or, in the Claude app, the year's chats through the chat-history tools) and turns it into a Spotify Wrapped style story: full-screen 9:16 slides with generated music, a guess-the-number quiz, a Claude personality, and a 1080x1920 share card. Success: the person taps through to the end and shares the card.
 
 ## Positioning
 Everything is computed and rendered on the user's own machine from their own logs; nothing is uploaded. The output is one self-contained HTML file with its own live-synthesized soundtrack.

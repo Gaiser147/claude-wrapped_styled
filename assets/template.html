@@ -435,6 +435,7 @@ add({ id: 'hours', label: 'Hours', ac: AC.lav, dur: 8000, energy: 3, cue: 'impac
     <div class="h3 a" style="--d:1.6s">That's <b class="hi">${hours >= 48 ? fmt(Math.round(hours / 24)) + ' full days' : hours >= 8 ? plural(Math.round(hours / 8), 'full workday') : 'a solid start'}</b>.</div>
     ${T.claudeHours > hours * 1.15 ? `<div class="body a mt1" style="--d:2.2s">And because you ran sessions side by side, Claude itself logged <b class="hi">${fmt(T.claudeHours)} hours</b> of work for you.</div>` : ''}
     ${C['hours.note'] ? `<div class="body a mt1" style="--d:2.6s">${esc(C['hours.note'])}</div>` : ''}
+    ${CH?.estimatedChats ? `<div class="foot a" style="--d:2.9s">Chat time is estimated from how many prompts each chat had, a few minutes per back-and-forth.</div>` : ''}
   </div>` });
 
 // 7. Prompts and words

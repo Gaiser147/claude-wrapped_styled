@@ -2,7 +2,7 @@
 // Claude Wrapped: reads your local Claude Code history and builds a
 // Wrapped-style story page. Everything stays on this computer.
 //
-//   node wrapped.mjs [--year 2026] [--name Alex] [--chat <claude.ai export .zip or folder, or chats.json>] [--out <dir>] [--no-open]
+//   node wrapped.mjs [--year 2026] [--name Alex] [--chat <chats.jsonl, chats.json or a claude.ai export>] [--claude-dir <dir>] [--out <dir>] [--no-open]
 //   node wrapped.mjs --from <claude-wrapped-2026.json> --copy <copy.json>   (re-render with Claude's words, no rescan)
 //
 import fs from 'node:fs';
@@ -24,7 +24,17 @@ const YEAR = Number(arg('year', new Date().getFullYear()));
 const OPEN = !argv.includes('--no-open');
 const CHAT = (v => (v && v !== true ? String(v) : null))(arg('chat', null));
 const OUT_DIR = path.resolve(String(arg('out', path.join(os.homedir(), 'claude-wrapped'))));
-const CLAUDE_DIR = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
+// Where Claude Code keeps its history: --claude-dir, then CLAUDE_CONFIG_DIR, then ~/.claude. If that has no
+// projects folder, look in the other places it turns up (XDG config, and the Windows home under WSL).
+const CLAUDE_DIR = (() => {
+  const given = arg('claude-dir', null);
+  if (given && given !== true) return path.resolve(String(given));
+  const first = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
+  if (fs.existsSync(path.join(first, 'projects'))) return first;
+  const more = [path.join(os.homedir(), '.config', 'claude')];
+  try { for (const u of fs.readdirSync('/mnt/c/Users')) more.push(path.join('/mnt/c/Users', u, '.claude')); } catch {}
+  return more.find(d => fs.existsSync(path.join(d, 'projects'))) || first;
+})();
 const log = (...a) => process.stderr.write(a.join(' ') + '\n');
 const FROM = (v => (v && v !== true ? String(v) : null))(arg('from', null));
 const COPY = (v => (v && v !== true ? String(v) : null))(arg('copy', null));
@@ -77,7 +87,7 @@ if (FROM) {
 // ---------- find transcripts ----------
 const projectsDir = path.join(CLAUDE_DIR, 'projects');
 if (!fs.existsSync(projectsDir) && !CHAT) {
-  log(`No Claude Code history found at ${projectsDir}. Run some Claude Code sessions first, or pass --chat <your claude.ai export zip>.`);
+  log(`No Claude Code history found at ${projectsDir}. If it lives somewhere else, pass --claude-dir <the folder that holds projects/>.`);
   process.exit(2);
 }
 function walk(dir, out) {
@@ -102,7 +112,7 @@ const totalBytes = groups.reduce((a, g) => a + g.size, 0);
 if (totalFiles) log(`Claude Wrapped ${YEAR}: reading ${totalFiles} session files (${(totalBytes / 1e9).toFixed(2)} GB) from ${projectsDir}`);
 const noHistory = () => {
   log(`\nNo Claude Code sessions from ${YEAR} were found on this computer, so there's nothing to wrap yet.`);
-  log(`Use Claude Code for a few days and run this again. Older years: add --year ${YEAR - 1}. Claude app user? Export your data from claude.ai (Settings > Privacy > Export data) and add --chat <the zip>.`);
+  log(`Use Claude Code for a few days and run this again. Older years: add --year ${YEAR - 1}. Claude app chats come in with --chat (see prompts/claude-app.md).`);
   process.exit(2);
 };
 if (!totalFiles && !CHAT) noHistory();
@@ -196,7 +206,7 @@ if (CHAT) {
     if (!r.chat.conversations) {
       // The file was read but nothing in it was usable: say why instead of building an empty chat slide.
       const sn = r.seen, yrs = Object.keys(sn.years).sort().reverse();
-      if (!sn.conversations) log(`\nThe chat export has no conversations in it.`);
+      if (!sn.conversations) log(`\nThe chat file has no conversations in it.`);
       else if (!sn.inYear && yrs.length) log(`\nThe chat export has ${sn.conversations.toLocaleString()} chats, but none from ${YEAR}. It has chats from ${yrs.join(', ')}. Try --year ${yrs[0]}.`);
       else {
         log(`\nThe chat export has ${sn.conversations.toLocaleString()} chats and ${sn.messages.toLocaleString()} messages, but none could be read as your prompts. The export format may have changed.`);
@@ -208,7 +218,8 @@ if (CHAT) {
     mergeAgg(A, r.agg);
     for (let i = 0; i < wall.length; i++) wall[i] |= r.minuteMap[i];
     chat = r.chat;
-    log(`  chat export: ${chat.conversations.toLocaleString()} chats from ${YEAR} read in ${((Date.now() - t1) / 1000).toFixed(1)}s`);
+    log(`  chats: ${chat.conversations.toLocaleString()} from ${YEAR} read in ${((Date.now() - t1) / 1000).toFixed(1)}s${r.seen.duplicates ? `, ${r.seen.duplicates} duplicates skipped` : ''}${r.seen.badLines ? `, ${r.seen.badLines} broken lines skipped` : ''}`);
+    if (chat.estimatedChats) log(`  ${chat.estimatedChats.toLocaleString()} chats had no time per message, so their time is estimated from their prompt count.`);
   } catch (e) {
     log(`\nCouldn't read the chat export: ${e.message}`);
     if (!totalFiles) process.exit(2);
